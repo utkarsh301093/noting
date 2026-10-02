@@ -30,7 +30,8 @@ public final class DocumentStore: ObservableObject {
     private let drawingsDirectoryURL: URL
     private let pdfsDirectoryURL: URL
     private let recordingsDirectoryURL: URL
-    private let metadataURL: URL
+    /// Folder and document metadata, one file per record (see `LibraryStorage`).
+    private let storage: LibraryStorage
 
     public init() {
         let paths = fileManager.urls(for: .documentDirectory, in: .userDomainMask)
@@ -42,7 +43,7 @@ public final class DocumentStore: ObservableObject {
         self.drawingsDirectoryURL = root.appendingPathComponent("Drawings", isDirectory: true)
         self.pdfsDirectoryURL = root.appendingPathComponent("PDFs", isDirectory: true)
         self.recordingsDirectoryURL = root.appendingPathComponent("Recordings", isDirectory: true)
-        self.metadataURL = root.appendingPathComponent("library_v1.json")
+        self.storage = LibraryStorage(root: root)
 
         setupDirectories()
         loadLibrary()
@@ -50,8 +51,7 @@ public final class DocumentStore: ObservableObject {
 
     // MARK: - Setup & Directory Management
 
-    /// Files are written with complete data protection: encrypted whenever the iPad is locked.
-    private static let writeOptions: Data.WritingOptions = [.atomic, .completeFileProtection]
+    private static let writeOptions = LibraryStorage.writeOptions
 
     private func setupDirectories() {
         for dir in [appSupportURL, drawingsDirectoryURL, pdfsDirectoryURL] {
@@ -63,45 +63,20 @@ public final class DocumentStore: ObservableObject {
 
     // MARK: - Persistence
 
-    private struct LibraryContainer: Codable {
-        var folders: [Folder]
-        var documents: [NoteDocument]
-    }
-
+    /// Writes the folders and documents that changed since the last save.
     public func saveLibrary() {
-        let container = LibraryContainer(folders: folders, documents: documents)
-        do {
-            let data = try JSONEncoder().encode(container)
-            try data.write(to: metadataURL, options: Self.writeOptions)
-        } catch {
-            print("Failed to save library metadata: \(error)")
-        }
+        storage.save(folders: folders, documents: documents)
     }
 
     private func loadLibrary() {
-        guard fileManager.fileExists(atPath: metadataURL.path) else {
-            // First launch
+        switch storage.load() {
+        case .empty:
             createStarterContent()
-            saveLibrary()
-            return
+        case let .loaded(loadedFolders, loadedDocuments):
+            folders = loadedFolders
+            documents = loadedDocuments
+            purgeExpiredTrash()
         }
-
-        guard let data = try? Data(contentsOf: metadataURL),
-              let container = try? JSONDecoder().decode(LibraryContainer.self, from: data) else {
-            // Never silently overwrite a library we couldn't read — keep a copy before starting fresh.
-            let stamp = Int(Date().timeIntervalSince1970)
-            let backupURL = appSupportURL.appendingPathComponent("library_v1.unreadable-\(stamp).json")
-            try? fileManager.copyItem(at: metadataURL, to: backupURL)
-            print("Library metadata unreadable; backed up to \(backupURL.lastPathComponent)")
-            createStarterContent()
-            saveLibrary()
-            return
-        }
-
-        folders = container.folders
-        documents = container.documents
-
-        purgeExpiredTrash()
         saveLibrary()
     }
 
@@ -351,11 +326,10 @@ public final class DocumentStore: ObservableObject {
     /// Removes a document's drawings, PDF, and lecture recordings from disk.
     private func removeFiles(for doc: NoteDocument) {
         for page in doc.pages {
-            try? fileManager.removeItem(at: drawingsDirectoryURL.appendingPathComponent(page.drawingDataFileName))
-            try? fileManager.removeItem(at: drawingsDirectoryURL.appendingPathComponent(page.marginDrawingFileName))
+            removeDrawingFiles(for: page)
         }
         if let pdfName = doc.pdfFileName {
-            try? fileManager.removeItem(at: pdfURL(for: pdfName))
+            removeSyncedFile(at: pdfURL(for: pdfName))
         }
         if let recordings = try? fileManager.contentsOfDirectory(atPath: recordingsDirectoryURL.path) {
             for name in recordings where name.hasPrefix(doc.id.uuidString) {
@@ -390,7 +364,9 @@ public final class DocumentStore: ObservableObject {
             let newPdfName = "\(newDocId.uuidString).\(ext)"
             let oldURL = pdfURL(for: oldPdfName)
             let newURL = pdfsDirectoryURL.appendingPathComponent(newPdfName)
-            try? fileManager.copyItem(at: oldURL, to: newURL)
+            if (try? fileManager.copyItem(at: oldURL, to: newURL)) != nil {
+                storage.noteChange(at: newURL, deleted: false)
+            }
             newDoc.pdfFileName = newPdfName
         }
 
@@ -419,9 +395,23 @@ public final class DocumentStore: ObservableObject {
         ]
         for (from, to) in pairs {
             let fromURL = drawingsDirectoryURL.appendingPathComponent(from)
-            guard fileManager.fileExists(atPath: fromURL.path) else { continue }
-            try? fileManager.copyItem(at: fromURL, to: drawingsDirectoryURL.appendingPathComponent(to))
+            let toURL = drawingsDirectoryURL.appendingPathComponent(to)
+            guard fileManager.fileExists(atPath: fromURL.path),
+                  (try? fileManager.copyItem(at: fromURL, to: toURL)) != nil else { continue }
+            storage.noteChange(at: toURL, deleted: false)
         }
+    }
+
+    private func removeDrawingFiles(for page: NotePage) {
+        removeSyncedFile(at: drawingsDirectoryURL.appendingPathComponent(page.drawingDataFileName))
+        removeSyncedFile(at: drawingsDirectoryURL.appendingPathComponent(page.marginDrawingFileName))
+    }
+
+    /// Deletes a drawing or PDF file and records the deletion for sync.
+    private func removeSyncedFile(at url: URL) {
+        guard fileManager.fileExists(atPath: url.path) else { return }
+        try? fileManager.removeItem(at: url)
+        storage.noteChange(at: url, deleted: true)
     }
 
     public func toggleFavorite(documentId: UUID) {
@@ -493,8 +483,7 @@ public final class DocumentStore: ObservableObject {
 
         if let pageIdx = doc.pages.firstIndex(where: { $0.id == pageId }) {
             let page = doc.pages.remove(at: pageIdx)
-            try? fileManager.removeItem(at: drawingsDirectoryURL.appendingPathComponent(page.drawingDataFileName))
-            try? fileManager.removeItem(at: drawingsDirectoryURL.appendingPathComponent(page.marginDrawingFileName))
+            removeDrawingFiles(for: page)
 
             for i in 0..<doc.pages.count {
                 doc.pages[i].pageIndex = i
@@ -607,6 +596,7 @@ public final class DocumentStore: ObservableObject {
         let data = drawing.dataRepresentation()
         do {
             try data.write(to: url, options: Self.writeOptions)
+            storage.noteChange(at: url, deleted: false)
         } catch {
             print("Failed to save drawing \(fileName): \(error)")
         }
@@ -661,6 +651,7 @@ public final class DocumentStore: ObservableObject {
 
         let pdfData = try Data(contentsOf: sourceURL)
         try pdfData.write(to: destURL, options: Self.writeOptions)
+        storage.noteChange(at: destURL, deleted: false)
 
         let title = sourceURL.deletingPathExtension().lastPathComponent
         var doc = NoteDocument(
