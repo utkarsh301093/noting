@@ -6,6 +6,12 @@
 
 <p align="center">A free, private, handwriting-first note-taking app for iPad — that you build and own yourself.</p>
 
+<p align="center">
+  <a href="https://github.com/utkarsh301093/noting/actions/workflows/ci.yml"><img src="https://github.com/utkarsh301093/noting/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/iPadOS-17%2B-b68235" alt="iPadOS 17 or newer">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b68235" alt="MIT license"></a>
+</p>
+
 ---
 
 ## Why I built this
@@ -31,7 +37,7 @@ That's also why I'm sharing it. I believe traditional SaaS — paying every mont
 ## Privacy
 
 - By default everything is stored **only on your iPad**, inside the app. There's no account, no server and no analytics.
-- Notes are **encrypted by iPadOS whenever your iPad is locked**.
+- Notes are **encrypted by iPadOS whenever your iPad is locked** (as long as it has a passcode).
 - **iCloud sync is opt-in** (Settings in the sidebar). If you turn it on, notes go only to *your own* private iCloud storage through Apple's CloudKit — never to the developer or anyone else. Notebook details are encrypted, and with Advanced Data Protection everything is end-to-end encrypted. Turning sync off never deletes notes from the iPad.
 - Separately, if you use iCloud Backup for your iPad, Apple includes app data in that backup (as it does for every app).
 
@@ -46,7 +52,7 @@ You don't need to know how to code. It takes about 20–30 minutes the first tim
 | | |
 |---|---|
 | **A Mac** | Required. Apple only lets you install your own apps using Xcode, which runs only on macOS. |
-| **Xcode** | Free from the Mac App Store (version 15 or newer). It's a large download — start it first. |
+| **Xcode** | Free from the Mac App Store (version 16 or newer). It's a large download — start it first. |
 | **An Apple ID** | The one you already use is fine. No paid developer account needed. |
 | **An iPad** | Running iPadOS 17 or newer, plus a cable to connect it to your Mac. |
 | **Apple Pencil** | Recommended. You can also turn on finger drawing inside the app. |
@@ -105,10 +111,42 @@ Pick a container name once and keep it — it's where your synced notes live. Be
 
 ## For developers
 
-- SwiftUI + PencilKit + PDFKit, no third-party dependencies. iPadOS 17+.
-- Signing values live in `Config/Signing.xcconfig`. Put personal values (team, bundle ID) in `Config/Signing.local.xcconfig` — it's git-ignored, so they never end up in a commit.
-- Drawings are stored in a fixed logical page space (`PageGeometry`) and scaled to the screen, so ink stays aligned across devices, rotation and PDF export.
-- Main pieces: `FolioLibraryView` (library), `FolioImmersiveEditorView` (editor), `DocumentStore` + `LibraryStorage` (storage), `CloudSyncManager` (iCloud sync), `ShapeSnapper` (shape recognition).
+SwiftUI, PencilKit, PDFKit and CloudKit. No third-party dependencies.
+
+| Folder | What's in it |
+|---|---|
+| `NoteTaker/Models` | Folders, documents, pages and paper templates |
+| `NoteTaker/Services` | Storage (`DocumentStore`, `LibraryStorage`), iCloud sync (`CloudSyncManager`, `SyncMerge`), PDF export |
+| `NoteTaker/Utils` | Page coordinates, shape recognition, Apple Pencil handling, colors |
+| `NoteTaker/Views` | The library, the editor and the dialogs |
+| `Tests` | Unit tests for storage, sync merging and shape recognition |
+
+A few decisions worth knowing before you change things:
+
+- **Ink lives in a fixed page space.** Drawings are stored in logical page coordinates (`PageGeometry`) and scaled to the screen, so they stay aligned across rotation, devices and PDF export.
+- **One file per record.** Each folder, document and drawing is its own file, so two devices editing different notebooks never rewrite the same one.
+- **Notes are never silently dropped.** A file that can't be read is moved aside, not overwritten, and strokes made on two devices are combined.
+
+Run the tests on your Mac; no iPad or simulator needed:
+
+```bash
+swift test
+```
+
+Check that the app compiles, without signing:
+
+```bash
+xcodebuild -project NoteTaker.xcodeproj -scheme NoteTaker -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
+Keep your team and bundle ID out of commits by putting them in `Config/Signing.local.xcconfig`, which is git-ignored, instead of setting them in Xcode:
+
+```
+DEVELOPMENT_TEAM = YOURTEAMID
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.noting
+```
+
+[CLAUDE.md](CLAUDE.md) describes the architecture in detail, for people and for AI coding assistants. Some type names start with `Folio`, the app's first name.
 
 ## License
 
