@@ -8,6 +8,12 @@
 	<string>Noting</string>
 	<key>NotingDataFolder</key>
 	<string>$(NOTING_DATA_FOLDER)</string>
+	<key>NotingCloudKitContainer</key>
+	<string>$(NOTING_ICLOUD_CONTAINER)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

@@ -71,6 +71,15 @@ final class LibraryStorage {
     /// Files changed since the last sync, keyed by relative path.
     private(set) var pendingChanges: [String: PendingChange] = [:]
 
+    /// Called for every recorded change, including repeat writes that coalesce into an existing entry.
+    var onChange: ((PendingChange) -> Void)?
+
+    /// A folder or document decoded from a synced record file.
+    enum LibraryRecord {
+        case folder(Folder)
+        case document(NoteDocument)
+    }
+
     init(root: URL) {
         self.root = root
         self.libraryURL = root.appendingPathComponent("Library", isDirectory: true)
@@ -220,7 +229,8 @@ final class LibraryStorage {
     // MARK: - Pending changes
 
     /// Records that a file under the data folder was written or deleted. Repeated writes to the
-    /// same file (one per stroke) coalesce into one entry without touching the journal again.
+    /// same file (one per stroke) coalesce into one entry; only the in-memory date moves on, so the
+    /// journal file isn't rewritten per stroke.
     func noteChange(at url: URL, deleted: Bool) {
         // Every URL here is built from `root`, so compare raw paths. (Standardizing would drop the
         // `/private` prefix only for files that still exist, breaking the match for deletions.)
@@ -229,9 +239,98 @@ final class LibraryStorage {
         guard fullPath.hasPrefix(rootPath) else { return }
         let path = String(fullPath.dropFirst(rootPath.count))
 
-        if pendingChanges[path]?.isDeletion == deleted { return }
-        pendingChanges[path] = PendingChange(path: path, isDeletion: deleted, date: Date(), deviceId: Self.deviceId)
+        let isNew = pendingChanges[path]?.isDeletion != deleted
+        let change = PendingChange(path: path, isDeletion: deleted, date: Date(), deviceId: Self.deviceId)
+        pendingChanges[path] = change
+        if isNew { saveJournal() }
+        onChange?(change)
+    }
+
+    /// Marks a change as synced, unless the file changed again after `date` (when it was read for
+    /// upload), or — with `onlyIfDeletion` — if the file was re-created after being deleted.
+    func clearPendingChange(_ path: String, unlessChangedAfter date: Date? = nil, onlyIfDeletion: Bool = false) {
+        guard let change = pendingChanges[path] else { return }
+        if let date = date, change.date > date { return }
+        if onlyIfDeletion && !change.isDeletion { return }
+        pendingChanges[path] = nil
         saveJournal()
+    }
+
+    // MARK: - Sync support
+
+    /// The synced folders: library records, drawings and PDFs.
+    static let syncedDirectories = ["Library/Folders", "Library/Documents", "Drawings", "PDFs"]
+
+    /// Resolves a synced path (e.g. from another device) to a file URL, or nil if it isn't one of
+    /// the synced folders. Only the file name is taken from the path.
+    func url(forSyncedPath path: String) -> URL? {
+        let directory = (path as NSString).deletingLastPathComponent
+        let name = (path as NSString).lastPathComponent
+        guard Self.syncedDirectories.contains(directory), !name.isEmpty, !name.hasPrefix(".") else { return nil }
+        return root.appendingPathComponent(directory, isDirectory: true).appendingPathComponent(name)
+    }
+
+    /// Every file sync mirrors, as relative paths.
+    func allSyncedPaths() -> [String] {
+        Self.syncedDirectories.flatMap { directory in
+            let names = (try? fileManager.contentsOfDirectory(atPath: root.appendingPathComponent(directory).path)) ?? []
+            return names.filter { !$0.hasPrefix(".") }.map { "\(directory)/\($0)" }
+        }
+    }
+
+    /// The sync stamp of a folder or document record as last written here.
+    func localStamp(forPath path: String) -> SyncStamp? {
+        guard let (isFolder, id) = recordKey(path) else { return nil }
+        return isFolder ? writtenFolders[id]?.stamp : writtenDocuments[id]?.stamp
+    }
+
+    func decodeRecord(path: String, data: Data) -> (record: LibraryRecord, stamp: SyncStamp)? {
+        guard let (isFolder, _) = recordKey(path) else { return nil }
+        let decoder = JSONDecoder()
+        if isFolder {
+            guard let stored = try? decoder.decode(StoredRecord<Folder>.self, from: data) else { return nil }
+            return (.folder(stored.record), stored.stamp)
+        }
+        guard let stored = try? decoder.decode(StoredRecord<NoteDocument>.self, from: data) else { return nil }
+        return (.document(stored.record), stored.stamp)
+    }
+
+    /// Writes a record file received from another device. It isn't recorded as a local change.
+    func applyRemoteRecord(path: String, data: Data) -> LibraryRecord? {
+        guard let url = url(forSyncedPath: path),
+              let (decoded, stamp) = decodeRecord(path: path, data: data) else { return nil }
+        do {
+            try data.write(to: url, options: Self.writeOptions)
+        } catch {
+            print("Failed to apply synced \(path): \(error)")
+            return nil
+        }
+        switch decoded {
+        case .folder(let folder): writtenFolders[folder.id] = StoredRecord(stamp: stamp, record: folder)
+        case .document(let doc): writtenDocuments[doc.id] = StoredRecord(stamp: stamp, record: doc)
+        }
+        clearPendingChange(path)
+        return decoded
+    }
+
+    /// Removes a record file deleted on another device. Returns the id of the removed record.
+    func removeRemoteRecord(path: String) -> (isFolder: Bool, id: UUID)? {
+        guard let url = url(forSyncedPath: path), let key = recordKey(path) else { return nil }
+        try? fileManager.removeItem(at: url)
+        if key.isFolder { writtenFolders[key.id] = nil } else { writtenDocuments[key.id] = nil }
+        clearPendingChange(path)
+        return key
+    }
+
+    private func recordKey(_ path: String) -> (isFolder: Bool, id: UUID)? {
+        let directory = (path as NSString).deletingLastPathComponent
+        let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+        guard let id = UUID(uuidString: name) else { return nil }
+        switch directory {
+        case "Library/Folders": return (true, id)
+        case "Library/Documents": return (false, id)
+        default: return nil
+        }
     }
 
     private func loadJournal() {

@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 public struct FolioLibraryView: View {
     @ObservedObject public var store = DocumentStore.shared
     @ObservedObject public var theme = ThemeManager.shared
+    @ObservedObject private var sync = CloudSyncManager.shared
     @Binding public var activeDocumentId: UUID?
 
     // Navigation & display
@@ -33,6 +34,7 @@ public struct FolioLibraryView: View {
     @State private var docsPendingPermanentDelete: [UUID]? = nil
     @State private var showEmptyTrashConfirm: Bool = false
     @State private var importErrorMessage: String? = nil
+    @State private var showSettings: Bool = false
 
     private var isDark: Bool { theme.isDarkMode }
 
@@ -184,6 +186,9 @@ public struct FolioLibraryView: View {
         }
         .sheet(item: $moveTarget) { target in
             moveSheet(for: target)
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsSheet()
         }
         .fileImporter(
             isPresented: $showPDFImporter,
@@ -382,6 +387,32 @@ public struct FolioLibraryView: View {
                 }
                 .padding(.horizontal, 10)
 
+                Button {
+                    showSettings = true
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 15))
+                            .foregroundColor(FolioTheme.text(isDark: isDark))
+                            .frame(width: 20)
+                        Text("Settings")
+                            .font(.system(size: 14))
+                            .foregroundColor(FolioTheme.text(isDark: isDark))
+                        Spacer()
+                        if let syncIcon = sidebarSyncIcon {
+                            Image(systemName: syncIcon.name)
+                                .font(.system(size: 13))
+                                .foregroundColor(syncIcon.isProblem ? .orange : FolioTheme.textSecondary(isDark: isDark))
+                                .accessibilityLabel(syncIcon.isProblem ? "Sync needs attention" : "Sync on")
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PlainButtonStyle())
+                .padding(.horizontal, 10)
+
                 // Light / Dark Mode Switcher Capsule
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
@@ -413,6 +444,16 @@ public struct FolioLibraryView: View {
                 .frame(width: 1),
             alignment: .trailing
         )
+    }
+
+    /// Small sync indicator next to Settings; nil while sync is off.
+    private var sidebarSyncIcon: (name: String, isProblem: Bool)? {
+        switch sync.status {
+        case .off: return nil
+        case .syncing: return ("arrow.triangle.2.circlepath.icloud", false)
+        case .idle: return ("checkmark.icloud", false)
+        case .notConfigured, .needsAccount, .error: return ("exclamationmark.icloud", true)
+        }
     }
 
     // MARK: - Main Browsing Pane

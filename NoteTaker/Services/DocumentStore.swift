@@ -30,8 +30,9 @@ public final class DocumentStore: ObservableObject {
     private let drawingsDirectoryURL: URL
     private let pdfsDirectoryURL: URL
     private let recordingsDirectoryURL: URL
-    /// Folder and document metadata, one file per record (see `LibraryStorage`).
-    private let storage: LibraryStorage
+    /// Folder and document metadata, one file per record (see `LibraryStorage`). Also used by
+    /// `CloudSyncManager` for the pending-changes journal.
+    let storage: LibraryStorage
 
     public init() {
         let paths = fileManager.urls(for: .documentDirectory, in: .userDomainMask)
@@ -618,6 +619,96 @@ public final class DocumentStore: ObservableObject {
         }
         pendingTouch = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: work)
+    }
+
+    // MARK: - Sync
+
+    /// Applies a file changed on another device. Returns false if it couldn't be written.
+    @discardableResult
+    func applySyncedFile(path: String, data: Data) -> Bool {
+        guard let url = storage.url(forSyncedPath: path) else { return false }
+        if path.hasPrefix("Library/") {
+            switch storage.applyRemoteRecord(path: path, data: data) {
+            case .folder(let folder):
+                if let idx = folders.firstIndex(where: { $0.id == folder.id }) { folders[idx] = folder } else { folders.append(folder) }
+            case .document(let doc):
+                if let idx = documents.firstIndex(where: { $0.id == doc.id }) { documents[idx] = doc } else { documents.append(doc) }
+            case nil:
+                return false
+            }
+            return true
+        }
+        do {
+            try data.write(to: url, options: Self.writeOptions)
+        } catch {
+            print("Failed to apply synced \(path): \(error)")
+            return false
+        }
+        storage.clearPendingChange(path)
+        reloadCanvases(forDrawingAt: path)
+        return true
+    }
+
+    /// Applies a file deletion made on another device.
+    func applySyncedDeletion(path: String) {
+        if path.hasPrefix("Library/") {
+            guard let key = storage.removeRemoteRecord(path: path) else { return }
+            if key.isFolder { folders.removeAll { $0.id == key.id } } else { documents.removeAll { $0.id == key.id } }
+            return
+        }
+        guard let url = storage.url(forSyncedPath: path) else { return }
+        try? fileManager.removeItem(at: url)
+        storage.clearPendingChange(path)
+        reloadCanvases(forDrawingAt: path)
+    }
+
+    /// Saves a drawing merged from this device's and another device's version, as a local change.
+    func saveMergedDrawing(_ drawing: PKDrawing, path: String) {
+        guard path.hasPrefix("Drawings/") else { return }
+        saveDrawing(drawing, fileName: (path as NSString).lastPathComponent)
+        reloadCanvases(forDrawingAt: path)
+    }
+
+    /// Replaces a document with a version merged from two devices, as a local change.
+    func saveMergedDocument(_ doc: NoteDocument) {
+        guard let idx = documents.firstIndex(where: { $0.id == doc.id }) else { return }
+        documents[idx] = doc
+        saveLibrary()
+    }
+
+    /// Page and margin drawings are named `<pageId>.drawing` / `<pageId>-margin.drawing`.
+    private func reloadCanvases(forDrawingAt path: String) {
+        guard path.hasPrefix("Drawings/"),
+              let pageId = UUID(uuidString: String((path as NSString).lastPathComponent.prefix(36))) else { return }
+        drawingRevisions[pageId, default: 0] += 1
+    }
+
+    /// The ids of the first-launch folder and notebook, if the library is still exactly that and
+    /// nothing has been written in it. Used so a new device joining sync doesn't upload a duplicate.
+    func untouchedStarterContent() -> (folderId: UUID, documentId: UUID)? {
+        guard folders.count == 1, documents.count == 1,
+              let folder = folders.first, let doc = documents.first,
+              isUntouchedStarter(folderId: folder.id, documentId: doc.id) else { return nil }
+        return (folder.id, doc.id)
+    }
+
+    /// Removes the first-launch folder and notebook if they're still unchanged and empty.
+    func removeStarterContent(folderId: UUID, documentId: UUID) {
+        guard isUntouchedStarter(folderId: folderId, documentId: documentId) else { return }
+        permanentlyDeleteDocument(id: documentId)
+        folders.removeAll { $0.id == folderId }
+        saveLibrary()
+    }
+
+    private func isUntouchedStarter(folderId: UUID, documentId: UUID) -> Bool {
+        guard let folder = folder(for: folderId),
+              let doc = documents.first(where: { $0.id == documentId }),
+              folder.name == "My Notes", folder.parentId == nil,
+              doc.title == "My First Notebook", doc.folderId == folderId, doc.pages.count == 1,
+              !doc.isInTrash, !doc.isFavorite,
+              !folders.contains(where: { $0.parentId == folderId }),
+              !documents.contains(where: { $0.folderId == folderId && $0.id != documentId }) else { return false }
+        return loadDrawing(for: doc.pages[0]).strokes.isEmpty
     }
 
     // MARK: - PDF File Management

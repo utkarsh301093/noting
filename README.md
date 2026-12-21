@@ -26,12 +26,14 @@ That's also why I'm sharing it. I believe traditional SaaS — paying every mont
 - 🔍 **Zoom window** — write large in a magnified strip at the bottom; it appears small and neat on the page as you write.
 - 🗂️ **Folders** — nest them, rename, move, delete. Deleted notes go to *Recently Deleted* for 30 days.
 - 🌙 **Light and dark mode**, bookmarks, page thumbnails, focus mode, and **export to PDF** to share your notes.
+- ☁️ **Optional iCloud sync** — off by default; when you turn it on, your library stays in step across your iPads (and future iPhone/Mac builds) within seconds.
 
 ## Privacy
 
-- Everything is stored **only on your iPad**, inside the app. There's no account, no server, no analytics, and no network code at all.
+- By default everything is stored **only on your iPad**, inside the app. There's no account, no server and no analytics.
 - Notes are **encrypted by iPadOS whenever your iPad is locked**.
-- The one exception is your own choice: if you use iCloud Backup for your iPad, Apple includes app data in that backup (as it does for every app).
+- **iCloud sync is opt-in** (Settings in the sidebar). If you turn it on, notes go only to *your own* private iCloud storage through Apple's CloudKit — never to the developer or anyone else. Notebook details are encrypted, and with Advanced Data Protection everything is end-to-end encrypted. Turning sync off never deletes notes from the iPad.
+- Separately, if you use iCloud Backup for your iPad, Apple includes app data in that backup (as it does for every app).
 
 ---
 
@@ -87,12 +89,26 @@ This is the fun part. Open the folder in an AI coding assistant (for example Cla
 
 ---
 
+### Optional: turn on iCloud sync
+
+Sync needs a **paid Apple Developer account** (Apple doesn't give iCloud to free Personal Teams); everything else works without it.
+
+1. Create `Config/Signing.local.xcconfig` if you haven't, and add:
+   ```
+   NOTING_ICLOUD_CONTAINER = iCloud.com.yourname.noting
+   CODE_SIGN_ENTITLEMENTS = Config/Noting-iCloud.entitlements
+   ```
+2. In Xcode, open **Signing & Capabilities** once and check that the iCloud container appears and is ticked (Xcode registers it for you; press the refresh button if it shows an error).
+3. Run the app, open **Settings** at the bottom of the sidebar, and choose **iCloud**. Do the same on your other devices.
+
+Pick a container name once and keep it — it's where your synced notes live. Before shipping a build through TestFlight or the App Store, deploy the CloudKit schema to Production in the [CloudKit Console](https://icloud.developer.apple.com/).
+
 ## For developers
 
 - SwiftUI + PencilKit + PDFKit, no third-party dependencies. iPadOS 17+.
 - Signing values live in `Config/Signing.xcconfig`. Put personal values (team, bundle ID) in `Config/Signing.local.xcconfig` — it's git-ignored, so they never end up in a commit.
 - Drawings are stored in a fixed logical page space (`PageGeometry`) and scaled to the screen, so ink stays aligned across devices, rotation and PDF export.
-- Main pieces: `FolioLibraryView` (library), `FolioImmersiveEditorView` (editor), `DocumentStore` (storage), `ShapeSnapper` (shape recognition).
+- Main pieces: `FolioLibraryView` (library), `FolioImmersiveEditorView` (editor), `DocumentStore` + `LibraryStorage` (storage), `CloudSyncManager` (iCloud sync), `ShapeSnapper` (shape recognition).
 
 ## License
 

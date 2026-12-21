@@ -13,4 +13,12 @@ PRODUCT_BUNDLE_IDENTIFIER = com.example.noting
 // Folder inside the app's Documents where notes are stored.
 NOTING_DATA_FOLDER = NotingData
 
+// iCloud sync (optional; needs a paid Apple Developer account). Empty = the Settings screen says
+// sync isn't set up, and the app builds with a free Personal Team. To turn it on, set both lines
+// in Config/Signing.local.xcconfig, then build once so Xcode registers the container:
+//   NOTING_ICLOUD_CONTAINER = iCloud.com.yourname.noting
+//   CODE_SIGN_ENTITLEMENTS = Config/Noting-iCloud.entitlements
+// Keep the container the same forever: it's where everyone's synced notes live.
+NOTING_ICLOUD_CONTAINER =
+
 #include? "Signing.local.xcconfig"

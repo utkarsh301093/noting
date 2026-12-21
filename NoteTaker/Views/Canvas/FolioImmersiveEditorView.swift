@@ -902,8 +902,9 @@ struct FolioPageCanvasCard: View {
             }
         }
         .onChange(of: store.drawingRevision(for: page.id)) {
-            // Written elsewhere (e.g. Zoom Window) — pick up the new strokes.
+            // Written elsewhere (e.g. Zoom Window or another device) — pick up the new strokes.
             pageDrawing = store.loadDrawing(for: page)
+            marginDrawing = store.loadMarginDrawing(for: page)
         }
     }
 }
