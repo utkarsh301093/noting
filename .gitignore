@@ -16,3 +16,7 @@ _personal-files/
 folio_design/
 *.zip
 create_project.py
+
+# Swift package build output (unit tests)
+.build/
+.swiftpm/
