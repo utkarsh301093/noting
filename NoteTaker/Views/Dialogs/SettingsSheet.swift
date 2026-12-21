@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// App settings: appearance, and where and how often the library syncs.
-public struct SettingsSheet: View {
+struct SettingsSheet: View {
     @ObservedObject private var sync = CloudSyncManager.shared
     @ObservedObject private var theme = ThemeManager.shared
     @Environment(\.dismiss) private var dismiss
 
-    public init() {}
+    init() {}
 
-    public var body: some View {
+    var body: some View {
         NavigationStack {
             Form {
                 if let notice = sync.notice {

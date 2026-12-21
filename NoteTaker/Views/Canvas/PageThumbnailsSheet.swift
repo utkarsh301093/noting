@@ -1,25 +1,25 @@
 import SwiftUI
 
 /// Grid of all pages: tap to jump to a page; menu to bookmark, duplicate or delete it.
-public struct PageThumbnailsSheet: View {
-    public let document: NoteDocument
-    @ObservedObject public var store: DocumentStore
+struct PageThumbnailsSheet: View {
+    let document: NoteDocument
+    @ObservedObject var store: DocumentStore
     /// The page currently in view, highlighted in the grid.
-    public let currentPageId: UUID?
+    let currentPageId: UUID?
     /// Called with the tapped (or newly added) page's id so the editor can scroll to it.
-    public let onSelectPage: (UUID) -> Void
+    let onSelectPage: (UUID) -> Void
     @Environment(\.dismiss) private var dismiss
-    
+
     /// Live copy from the store, so the grid reflects deletes/duplicates made from this sheet.
     private var liveDocument: NoteDocument {
         store.documents.first { $0.id == document.id } ?? document
     }
-    
+
     let columns = [
         GridItem(.adaptive(minimum: 140, maximum: 180), spacing: 18)
     ]
-    
-    public init(
+
+    init(
         document: NoteDocument,
         store: DocumentStore,
         currentPageId: UUID?,
@@ -30,8 +30,8 @@ public struct PageThumbnailsSheet: View {
         self.currentPageId = currentPageId
         self.onSelectPage = onSelectPage
     }
-    
-    public var body: some View {
+
+    var body: some View {
         let document = liveDocument
         NavigationStack {
             ScrollView {
@@ -70,7 +70,7 @@ public struct PageThumbnailsSheet: View {
                         dismiss()
                     }
                 }
-                
+
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         if let newPage = store.addPage(to: document.id) {
@@ -83,7 +83,7 @@ public struct PageThumbnailsSheet: View {
                             Text("Add Page")
                         }
                         .fontWeight(.semibold)
-                        .foregroundColor(BrandTheme.brandPurple)
+                        .foregroundColor(Color.accentColor)
                     }
                 }
             }
@@ -103,7 +103,7 @@ struct PageThumbnailCard: View {
     let onDuplicate: () -> Void
     let onDelete: () -> Void
     let onToggleBookmark: () -> Void
-    
+
     var body: some View {
         VStack(spacing: 8) {
             ZStack(alignment: .topTrailing) {
@@ -120,26 +120,26 @@ struct PageThumbnailCard: View {
                     .shadow(color: Color.black.opacity(0.12), radius: 4, x: 0, y: 2)
                     .overlay(
                         RoundedRectangle(cornerRadius: 8)
-                            .stroke(isSelected ? BrandTheme.brandPurple : Color.gray.opacity(0.2), lineWidth: isSelected ? 3 : 1)
+                            .stroke(isSelected ? Color.accentColor : Color.gray.opacity(0.2), lineWidth: isSelected ? 3 : 1)
                     )
-                
+
                 // Bookmark Ribbon
                 if page.isBookmarked {
                     Image(systemName: "bookmark.fill")
-                        .foregroundColor(BrandTheme.brandGold)
+                        .foregroundColor(BrandTheme.bookmark)
                         .font(.system(size: 16))
                         .padding(8)
                 }
             }
-            
+
             // Page Number and Options
             HStack {
                 Text("\(pageNumber)")
                     .font(.system(size: 13, weight: isSelected ? .bold : .medium))
-                    .foregroundColor(isSelected ? BrandTheme.brandPurple : .secondary)
-                
+                    .foregroundColor(isSelected ? Color.accentColor : .secondary)
+
                 Spacer()
-                
+
                 Menu {
                     Button(action: onToggleBookmark) {
                         Label(page.isBookmarked ? "Remove Bookmark" : "Bookmark Page", systemImage: page.isBookmarked ? "bookmark.slash" : "bookmark")

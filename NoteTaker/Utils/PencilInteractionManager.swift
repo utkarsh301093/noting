@@ -12,8 +12,8 @@ import os
 /// A visible `PKToolPicker` already handles double-tap natively; toggling here as well would
 /// immediately undo its switch. So taps are only acted on while the picker is hidden, and only if
 /// the picker's tool didn't change on its own right after the tap.
-public final class PencilInteractionManager: NSObject, UIPencilInteractionDelegate, PKToolPickerObserver {
-    public static let shared = PencilInteractionManager()
+final class PencilInteractionManager: NSObject, UIPencilInteractionDelegate, PKToolPickerObserver {
+    static let shared = PencilInteractionManager()
 
     private let log = Logger(subsystem: "Noting", category: "PencilDoubleTap")
 
@@ -44,7 +44,7 @@ public final class PencilInteractionManager: NSObject, UIPencilInteractionDelega
 
     /// Attaches a pencil interaction to a view. Each canvas gets its own, so double-tap keeps
     /// working after the first canvas is scrolled away and deallocated.
-    public func attach(to view: UIView) {
+    func attach(to view: UIView) {
         observePickerIfNeeded()
         // PKCanvasView may carry PencilKit's own pencil interaction, so look for ours specifically.
         guard !view.interactions.contains(where: { ($0 as? UIPencilInteraction)?.delegate === self }) else { return }
@@ -65,11 +65,11 @@ public final class PencilInteractionManager: NSObject, UIPencilInteractionDelega
     // MARK: Picker observation
 
     @available(iOS 18.0, *)
-    public func toolPickerSelectedToolItemDidChange(_ toolPicker: PKToolPicker) {
+    func toolPickerSelectedToolItemDidChange(_ toolPicker: PKToolPicker) {
         selectionDidChange(toolPicker)
     }
 
-    public func toolPickerSelectedToolDidChange(_ toolPicker: PKToolPicker) {
+    func toolPickerSelectedToolDidChange(_ toolPicker: PKToolPicker) {
         // On iPadOS 18+ the item callback above covers this; don't count changes twice.
         if #available(iOS 18.0, *) { return }
         selectionDidChange(toolPicker)
@@ -92,7 +92,7 @@ public final class PencilInteractionManager: NSObject, UIPencilInteractionDelega
 
     // MARK: Double-tap
 
-    public func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
+    func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
         // Several interactions may report the same physical tap; handle it once.
         let now = ProcessInfo.processInfo.systemUptime
         guard now - lastTapTime > 0.2 else { return }

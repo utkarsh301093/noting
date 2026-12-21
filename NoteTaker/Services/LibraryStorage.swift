@@ -1,20 +1,21 @@
 import Foundation
+import os
 
 /// When, and on which device, a library record was last written. Kept next to the record on disk
 /// (not in the model) so a sync engine can tell "theirs is newer" apart from "both changed it".
-public struct SyncStamp: Codable, Equatable {
-    public var modifiedDate: Date
-    public var deviceId: String
+struct SyncStamp: Codable, Equatable {
+    var modifiedDate: Date
+    var deviceId: String
 }
 
 /// A file under the data folder that changed since the last sync. A deletion is a tombstone:
 /// it tells other devices the file is gone, rather than missing because they never received it.
-public struct PendingChange: Codable, Equatable {
+struct PendingChange: Codable, Equatable {
     /// Path relative to the data folder, e.g. `Library/Documents/<id>.json` or `Drawings/<id>.drawing`.
-    public var path: String
-    public var isDeletion: Bool
-    public var date: Date
-    public var deviceId: String
+    var path: String
+    var isDeletion: Bool
+    var date: Date
+    var deviceId: String
 }
 
 /// On-disk layout of the library metadata. One JSON file per folder and per document, so that
@@ -54,7 +55,15 @@ final class LibraryStorage {
         case loaded(folders: [Folder], documents: [NoteDocument])
         /// Nothing on disk yet: the caller should create starter content.
         case empty
+        /// The files exist but can't be read right now, because the iPad is locked. Nothing was
+        /// changed on disk; load again after it is unlocked.
+        case locked
     }
+
+    /// Thrown while reading when a file is there but protected. Never treat this as corruption.
+    private struct FileLocked: Error {}
+
+    private static let log = Logger(subsystem: "Noting", category: "Storage")
 
     private let fileManager = FileManager.default
     private let root: URL
@@ -97,33 +106,43 @@ final class LibraryStorage {
             try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
             try? fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: dir.path)
         }
-        loadJournal()
+        do {
+            try loadJournal()
+            return try loadLibrary(hadLibrary: hadLibrary)
+        } catch {
+            pendingChanges = [:]
+            writtenFolders = [:]
+            writtenDocuments = [:]
+            return .locked
+        }
+    }
 
+    private func loadLibrary(hadLibrary: Bool) throws -> LoadResult {
         // The legacy file stays in place until migration has fully succeeded, so an interrupted
         // migration simply runs again on the next launch.
         if fileManager.fileExists(atPath: legacyURL.path) {
-            if let legacy = (try? Data(contentsOf: legacyURL)).flatMap({ try? JSONDecoder().decode(LegacyLibrary.self, from: $0) }) {
-                return migrate(legacy)
+            if let legacy = try readData(at: legacyURL).flatMap({ try? JSONDecoder().decode(LegacyLibrary.self, from: $0) }) {
+                return try migrate(legacy)
             }
             // Never silently drop a library we couldn't read — move it aside and start fresh.
             let backupURL = root.appendingPathComponent("library_v1.unreadable-\(Int(Date().timeIntervalSince1970)).json")
             try? fileManager.moveItem(at: legacyURL, to: backupURL)
-            print("Library metadata unreadable; moved to \(backupURL.lastPathComponent)")
+            Self.log.error("Library metadata unreadable; moved to \(backupURL.lastPathComponent, privacy: .public)")
         }
 
         guard hadLibrary else { return .empty }
-        writtenFolders = readRecords(in: foldersURL)
-        writtenDocuments = readRecords(in: documentsURL)
+        writtenFolders = try readRecords(in: foldersURL)
+        writtenDocuments = try readRecords(in: documentsURL)
         return .loaded(
             folders: writtenFolders.values.map(\.record).sorted { $0.createdDate < $1.createdDate },
             documents: writtenDocuments.values.map(\.record).sorted { $0.createdDate < $1.createdDate }
         )
     }
 
-    private func migrate(_ legacy: LegacyLibrary) -> LoadResult {
+    private func migrate(_ legacy: LegacyLibrary) throws -> LoadResult {
         // Records left by an earlier, incomplete migration may have been edited since; keep those.
-        writtenFolders = readRecords(in: foldersURL)
-        writtenDocuments = readRecords(in: documentsURL)
+        writtenFolders = try readRecords(in: foldersURL)
+        writtenDocuments = try readRecords(in: documentsURL)
         for folder in legacy.folders where writtenFolders[folder.id] == nil {
             let stored = StoredRecord(stamp: stamp(at: folder.updatedDate), record: folder)
             if write(stored, to: recordURL(folder.id, in: foldersURL)) { writtenFolders[folder.id] = stored }
@@ -142,7 +161,7 @@ final class LibraryStorage {
             }
             try? fileManager.moveItem(at: legacyURL, to: migratedURL)
         } else {
-            print("Library migration incomplete; will retry on next launch")
+            Self.log.error("Library migration incomplete; will retry on next launch")
         }
         // Unwritten legacy records stay in memory and are retried by the next `save`.
         var folders = writtenFolders.values.map(\.record)
@@ -155,23 +174,43 @@ final class LibraryStorage {
         )
     }
 
-    private func readRecords<Record: Codable & Identifiable>(in directory: URL) -> [UUID: StoredRecord<Record>] where Record.ID == UUID {
+    private func readRecords<Record: Codable & Identifiable>(in directory: URL) throws -> [UUID: StoredRecord<Record>] where Record.ID == UUID {
         var result: [UUID: StoredRecord<Record>] = [:]
         let files = (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         for url in files where url.pathExtension == "json" {
-            guard let data = try? Data(contentsOf: url),
+            guard let data = try readData(at: url),
                   let stored = try? JSONDecoder().decode(StoredRecord<Record>.self, from: data) else {
-                // Keep unreadable records out of the way instead of deleting them.
-                let quarantine = libraryURL.appendingPathComponent("Unreadable", isDirectory: true)
-                try? fileManager.createDirectory(at: quarantine, withIntermediateDirectories: true)
-                try? fileManager.moveItem(at: url, to: quarantine.appendingPathComponent(
-                    "\(url.deletingPathExtension().lastPathComponent)-\(Int(Date().timeIntervalSince1970)).json"))
-                print("Unreadable library record \(url.lastPathComponent); moved to Library/Unreadable")
+                quarantine(url)
                 continue
             }
             result[stored.record.id] = stored
         }
         return result
+    }
+
+    /// The file's contents, or nil if it is missing or damaged. Throws `FileLocked` if it can't be
+    /// read only because of data protection.
+    private func readData(at url: URL) throws -> Data? {
+        do {
+            return try Data(contentsOf: url)
+        } catch CocoaError.fileReadNoPermission {
+            throw FileLocked()
+        } catch {
+            return nil
+        }
+    }
+
+    /// Moves a file that can't be read out of the way, so it is never overwritten or deleted.
+    func quarantine(_ url: URL) {
+        let directory = libraryURL.appendingPathComponent("Unreadable", isDirectory: true)
+        let name = "\(url.deletingPathExtension().lastPathComponent)-\(Int(Date().timeIntervalSince1970)).\(url.pathExtension)"
+        do {
+            try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+            try fileManager.moveItem(at: url, to: directory.appendingPathComponent(name))
+            Self.log.error("Unreadable file \(url.lastPathComponent, privacy: .public); moved to Library/Unreadable")
+        } catch {
+            Self.log.error("Couldn't set aside unreadable file \(url.lastPathComponent, privacy: .public): \(error)")
+        }
     }
 
     // MARK: - Saving
@@ -213,7 +252,7 @@ final class LibraryStorage {
             try JSONEncoder().encode(stored).write(to: url, options: Self.writeOptions)
             return true
         } catch {
-            print("Failed to save \(url.lastPathComponent): \(error)")
+            Self.log.error("Failed to save \(url.lastPathComponent, privacy: .public): \(error)")
             return false
         }
     }
@@ -302,7 +341,7 @@ final class LibraryStorage {
         do {
             try data.write(to: url, options: Self.writeOptions)
         } catch {
-            print("Failed to apply synced \(path): \(error)")
+            Self.log.error("Failed to apply synced \(path, privacy: .public): \(error)")
             return nil
         }
         switch decoded {
@@ -333,8 +372,8 @@ final class LibraryStorage {
         }
     }
 
-    private func loadJournal() {
-        guard let data = try? Data(contentsOf: journalURL),
+    private func loadJournal() throws {
+        guard let data = try readData(at: journalURL),
               let changes = try? JSONDecoder().decode([PendingChange].self, from: data) else { return }
         for change in changes {
             pendingChanges[change.path] = change
@@ -346,7 +385,7 @@ final class LibraryStorage {
         do {
             try JSONEncoder().encode(changes).write(to: journalURL, options: Self.writeOptions)
         } catch {
-            print("Failed to save pending changes: \(error)")
+            Self.log.error("Failed to save pending changes: \(error)")
         }
     }
 }

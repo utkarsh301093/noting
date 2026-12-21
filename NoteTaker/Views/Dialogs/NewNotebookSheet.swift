@@ -1,20 +1,20 @@
 import SwiftUI
 
 /// Modal sheet to create a fresh blank notebook with customized paper templates and covers.
-public struct NewNotebookSheet: View {
-    @ObservedObject public var store: DocumentStore
-    public let defaultFolderId: UUID?
-    public var onCreated: ((NoteDocument) -> Void)?
-    
+struct NewNotebookSheet: View {
+    @ObservedObject var store: DocumentStore
+    let defaultFolderId: UUID?
+    var onCreated: ((NoteDocument) -> Void)?
+
     @State private var title: String = ""
     @State private var selectedFolderId: UUID?
     @State private var selectedTemplate: PaperTemplateType = .ruled
     @State private var selectedPaperColor: PaperColor = .ivory
-    @State private var selectedCoverColorHex: String = "#4E2A84"
-    
+    @State private var selectedCoverColorHex: String = BrandTheme.defaultColorHex
+
     @Environment(\.dismiss) private var dismiss
-    
-    public init(
+
+    init(
         store: DocumentStore,
         defaultFolderId: UUID? = nil,
         onCreated: ((NoteDocument) -> Void)? = nil
@@ -24,15 +24,15 @@ public struct NewNotebookSheet: View {
         self.onCreated = onCreated
         self._selectedFolderId = State(initialValue: defaultFolderId)
     }
-    
-    public var body: some View {
+
+    var body: some View {
         NavigationStack {
             Form {
                 Section(header: Text("Notebook Title & Location")) {
-                    TextField("Notebook Title (e.g. Week 1 - Macroeconomics)", text: $title)
+                    TextField("Notebook Title (e.g. Meeting Notes)", text: $title)
                         .autocorrectionDisabled()
-                    
-                    Picker("Folder / Subject", selection: $selectedFolderId) {
+
+                    Picker("Folder", selection: $selectedFolderId) {
                         Text("Root (No Folder)").tag(Optional<UUID>(nil))
                         ForEach(store.folderTree()) { entry in
                             Text(String(repeating: "    ", count: entry.depth) + entry.folder.name)
@@ -40,12 +40,12 @@ public struct NewNotebookSheet: View {
                         }
                     }
                 }
-                
+
                 Section(header: Text("Notebook Cover Color")) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 12) {
-                        ForEach(BrandTheme.availableFolderColors, id: \.hex) { item in
+                        ForEach(BrandTheme.coverColors, id: \.hex) { item in
                             Circle()
-                                .fill(item.color)
+                                .fill(Color(hex: item.hex))
                                 .frame(width: 34, height: 34)
                                 .overlay(
                                     Circle()
@@ -54,25 +54,27 @@ public struct NewNotebookSheet: View {
                                 .onTapGesture {
                                     selectedCoverColorHex = item.hex
                                 }
+                                .accessibilityLabel(item.name)
+                                .accessibilityAddTraits(selectedCoverColorHex == item.hex ? [.isButton, .isSelected] : .isButton)
                         }
                     }
                     .padding(.vertical, 4)
                 }
-                
+
                 Section(header: Text("Default Paper Layout")) {
                     Picker("Template", selection: $selectedTemplate) {
                         ForEach(PaperTemplateType.allCases) { template in
                             Label(template.rawValue, systemImage: template.iconName).tag(template)
                         }
                     }
-                    
+
                     Picker("Paper Color Tone", selection: $selectedPaperColor) {
                         ForEach(PaperColor.allCases) { color in
                             Text(color.rawValue).tag(color)
                         }
                     }
                 }
-                
+
                 // Visual Preview Card
                 Section(header: Text("Preview")) {
                     HStack {
@@ -83,12 +85,12 @@ public struct NewNotebookSheet: View {
                                     .fill(Color(hex: selectedCoverColorHex))
                                     .frame(width: 140, height: 180)
                                     .shadow(color: Color.black.opacity(0.15), radius: 6, x: 2, y: 3)
-                                
+
                                 // Binding strip
                                 Rectangle()
                                     .fill(Color(hex: selectedCoverColorHex).opacity(0.8))
                                     .frame(width: 12, height: 180)
-                                
+
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(title.isEmpty ? "Untitled Notebook" : title)
                                         .font(.system(size: 13, weight: .bold))
@@ -106,7 +108,7 @@ public struct NewNotebookSheet: View {
                                 .padding(12)
                                 .frame(width: 140, height: 180)
                             }
-                            
+
                             Text("Page 1: \(selectedTemplate.rawValue) (\(selectedPaperColor.rawValue))")
                                 .font(.system(size: 12))
                                 .foregroundColor(.secondary)
@@ -124,7 +126,7 @@ public struct NewNotebookSheet: View {
                         dismiss()
                     }
                 }
-                
+
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create") {
                         let newDoc = store.createNotebook(
@@ -138,7 +140,7 @@ public struct NewNotebookSheet: View {
                         dismiss()
                     }
                     .fontWeight(.semibold)
-                    .foregroundColor(BrandTheme.brandPurple)
+                    .foregroundColor(Color.accentColor)
                 }
             }
         }

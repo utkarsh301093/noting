@@ -1,10 +1,10 @@
 import Foundation
 
-public enum DocumentType: String, Codable, CaseIterable {
+enum DocumentType: String, Codable, CaseIterable {
     case notebook = "Notebook"
     case pdfDocument = "PDF Document"
-    
-    public var iconName: String {
+
+    var iconName: String {
         switch self {
         case .notebook: return "book.closed.fill"
         case .pdfDocument: return "doc.richtext.fill"
@@ -13,26 +13,26 @@ public enum DocumentType: String, Codable, CaseIterable {
 }
 
 /// Represents a multi-page notebook or an imported PDF document.
-public struct NoteDocument: Identifiable, Codable, Equatable {
-    public let id: UUID
-    public var title: String
-    public var folderId: UUID?
-    public var type: DocumentType
-    public var createdDate: Date
-    public var updatedDate: Date
-    public var tags: [String]
-    public var isFavorite: Bool
-    public var coverColorHex: String
-    public var defaultTemplate: PaperTemplateType
-    public var defaultPaperColor: PaperColor
-    public var pages: [NotePage]
-    public var pdfFileName: String?
+struct NoteDocument: Identifiable, Codable, Equatable {
+    let id: UUID
+    var title: String
+    var folderId: UUID?
+    var type: DocumentType
+    var createdDate: Date
+    var updatedDate: Date
+    var tags: [String]
+    var isFavorite: Bool
+    var coverColorHex: String
+    var defaultTemplate: PaperTemplateType
+    var defaultPaperColor: PaperColor
+    var pages: [NotePage]
+    var pdfFileName: String?
     /// Set when the document is moved to Recently Deleted; nil for live documents.
-    public var deletedDate: Date? = nil
+    var deletedDate: Date? = nil
     /// Whether the side note-taking margin is shown next to PDF pages (nil = default, shown).
-    public var showsMargin: Bool? = nil
+    var showsMargin: Bool? = nil
 
-    public init(
+    init(
         id: UUID = UUID(),
         title: String,
         folderId: UUID? = nil,
@@ -41,7 +41,7 @@ public struct NoteDocument: Identifiable, Codable, Equatable {
         updatedDate: Date = Date(),
         tags: [String] = [],
         isFavorite: Bool = false,
-        coverColorHex: String = "#4E2A84",
+        coverColorHex: String = BrandTheme.defaultColorHex,
         defaultTemplate: PaperTemplateType = .ruled,
         defaultPaperColor: PaperColor = .ivory,
         pages: [NotePage] = [],
@@ -61,16 +61,16 @@ public struct NoteDocument: Identifiable, Codable, Equatable {
         self.pages = pages
         self.pdfFileName = pdfFileName
     }
-    
-    public var pageCount: Int {
+
+    var pageCount: Int {
         pages.count
     }
 
-    public var isInTrash: Bool {
+    var isInTrash: Bool {
         deletedDate != nil
     }
 
-    public var isMarginVisible: Bool {
+    var isMarginVisible: Bool {
         showsMargin ?? true
     }
 }

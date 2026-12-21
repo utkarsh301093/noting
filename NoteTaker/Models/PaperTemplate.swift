@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Types of paper templates tailored for academic and business school note-taking.
-public enum PaperTemplateType: String, Codable, CaseIterable, Identifiable {
+/// Types of paper templates for notebook pages.
+enum PaperTemplateType: String, Codable, CaseIterable, Identifiable {
     case blank = "Blank"
     case ruled = "Ruled / Lined"
     case ruledNarrow = "Ruled Narrow"
@@ -10,11 +10,11 @@ public enum PaperTemplateType: String, Codable, CaseIterable, Identifiable {
     case cornell = "Cornell Notes"
     case financialLedger = "Financial Ledger"
     case slideNotes = "Slide Presentation Notes"
-    
-    public var id: String { rawValue }
-    public var displayName: String { rawValue }
-    
-    public var iconName: String {
+
+    var id: String { rawValue }
+    var displayName: String { rawValue }
+
+    var iconName: String {
         switch self {
         case .blank: return "doc"
         case .ruled: return "line.horizontal.3"
@@ -26,30 +26,30 @@ public enum PaperTemplateType: String, Codable, CaseIterable, Identifiable {
         case .slideNotes: return "rectangle.inset.topthird.fill"
         }
     }
-    
-    public var description: String {
+
+    var description: String {
         switch self {
         case .blank:
             return "Clean sheet without rules. Great for sketching and freeform thinking."
         case .ruled:
-            return "Standard academic ruled lines (28pt) with left margin."
+            return "Standard ruled lines (28pt) with left margin."
         case .ruledNarrow:
             return "Compact ruled lines (20pt) for dense writing."
         case .grid:
-            return "5mm square grid for finance curves, supply/demand, and math."
+            return "5mm square grid for graphs, diagrams and math."
         case .dotGrid:
             return "Subtle 5mm dot grid for structured layouts, matrices, and tables."
         case .cornell:
             return "Classic Cornell format: Cue column, Notes section, and Bottom Summary."
         case .financialLedger:
-            return "3-column accounting ledger for balance sheets, DCF, and income statements."
+            return "3-column accounting ledger for budgets, accounts and tables of figures."
         case .slideNotes:
             return "Upper slide frame with ruled note-taking lines below."
         }
     }
-    
-    /// Default line height for text alignment and GoodNotes-style Zoom Window auto-advance
-    public var lineHeight: CGFloat {
+
+    /// Default line height for text alignment and Zoom Window auto-advance
+    var lineHeight: CGFloat {
         switch self {
         case .blank: return 32.0
         case .ruled: return 28.0
@@ -64,15 +64,15 @@ public enum PaperTemplateType: String, Codable, CaseIterable, Identifiable {
 }
 
 /// Paper background tone.
-public enum PaperColor: String, Codable, CaseIterable, Identifiable {
+enum PaperColor: String, Codable, CaseIterable, Identifiable {
     case ivory = "Ivory Cream"
     case white = "Pure White"
     case sepia = "Warm Sepia"
     case dark = "Dark Charcoal"
-    
-    public var id: String { rawValue }
-    
-    public var backgroundColor: Color {
+
+    var id: String { rawValue }
+
+    var backgroundColor: Color {
         switch self {
         case .ivory: return BrandTheme.paperIvory
         case .white: return Color.white
@@ -80,26 +80,17 @@ public enum PaperColor: String, Codable, CaseIterable, Identifiable {
         case .dark: return BrandTheme.paperDark
         }
     }
-    
-    public var uiColor: UIColor {
+
+    var rulingColor: Color {
         switch self {
-        case .ivory: return UIColor(BrandTheme.paperIvory)
-        case .white: return UIColor.white
-        case .sepia: return UIColor(BrandTheme.paperSepia)
-        case .dark: return UIColor(BrandTheme.paperDark)
+        case .ivory: return Color(hex: "#DBD7CA")
+        case .white: return Color(hex: "#EEF0F4")
+        case .sepia: return Color(hex: "#E2D6BE")
+        case .dark: return Color(hex: "#2E2E32")
         }
     }
-    
-    public var rulingColor: Color {
-        switch self {
-        case .ivory: return Color(red: 0xDB / 255.0, green: 0xD7 / 255.0, blue: 0xCA / 255.0)
-        case .white: return Color(red: 0xEE / 255.0, green: 0xF0 / 255.0, blue: 0xF4 / 255.0)
-        case .sepia: return Color(red: 0xE2 / 255.0, green: 0xD6 / 255.0, blue: 0xBE / 255.0)
-        case .dark: return Color(red: 0x2E / 255.0, green: 0x2E / 255.0, blue: 0x32 / 255.0)
-        }
-    }
-    
-    public var isDark: Bool {
+
+    var isDark: Bool {
         self == .dark
     }
 }

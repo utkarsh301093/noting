@@ -3,9 +3,9 @@ import PDFKit
 
 /// Renders one PDF page edge-to-edge into its frame, so annotations drawn on top line up exactly
 /// with the page content. Rendering happens off the main thread and is cached.
-public struct PDFPageBackgroundView: View {
-    public let pdfURL: URL
-    public let pageIndex: Int
+struct PDFPageBackgroundView: View {
+    let pdfURL: URL
+    let pageIndex: Int
 
     @Environment(\.displayScale) private var displayScale
     @State private var image: UIImage?
@@ -13,7 +13,7 @@ public struct PDFPageBackgroundView: View {
     private static let documentCache = NSCache<NSURL, PDFDocument>()
 
     /// Main-thread document cache, used for page geometry lookups.
-    public static func cachedDocument(for url: URL) -> PDFDocument? {
+    static func cachedDocument(for url: URL) -> PDFDocument? {
         let nsURL = url as NSURL
         if let cached = documentCache.object(forKey: nsURL) {
             return cached
@@ -25,12 +25,12 @@ public struct PDFPageBackgroundView: View {
         return nil
     }
 
-    public init(pdfURL: URL, pageIndex: Int) {
+    init(pdfURL: URL, pageIndex: Int) {
         self.pdfURL = pdfURL
         self.pageIndex = pageIndex
     }
 
-    public var body: some View {
+    var body: some View {
         GeometryReader { geo in
             let pixelWidth = Int((geo.size.width * displayScale).rounded())
             ZStack {

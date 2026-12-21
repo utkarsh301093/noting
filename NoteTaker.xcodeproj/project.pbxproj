@@ -7,72 +7,95 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0FA048ED92F343188D84B68F /* NoteTaker/Views/Components/ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C26DF1E8BE84BF5B901334F /* NoteTaker/Views/Components/ShareSheet.swift */; };
-		6B2E4D8F0C3E5F7A9B1C2D3E /* NoteTaker/Utils/ShapeSnapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F3C7E9B2D4E6F8A0B1C2D /* NoteTaker/Utils/ShapeSnapper.swift */; };
-		12B49E3F4EA24F4BAE24D97A /* NoteTaker/Utils/PencilInteractionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88438E3DA892475983DD44C2 /* NoteTaker/Utils/PencilInteractionManager.swift */; };
-		269D5138E19C447F9F4027B6 /* NoteTaker/Views/Dialogs/NewFolderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AFD8CACE5B943BA986693DA /* NoteTaker/Views/Dialogs/NewFolderSheet.swift */; };
-		3B97D513E27C43558D89AA58 /* NoteTaker/Views/Canvas/PDFPageBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4A12794CD946508B8964D3 /* NoteTaker/Views/Canvas/PDFPageBackgroundView.swift */; };
-		3CBECABEA47C42E4B68BB223 /* NoteTaker/Views/Main/FolioMainContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28874CC10A9E489BA13A75D4 /* NoteTaker/Views/Main/FolioMainContainerView.swift */; };
-		3E4A029001D0473BA5862B0A /* NoteTaker/Views/Canvas/TemplatePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C620069089EF4385AC418AC5 /* NoteTaker/Views/Canvas/TemplatePickerSheet.swift */; };
-		46FC3BD2A44A4E7D99B7BB94 /* NoteTaker/Models/NotePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB3D5428F7D7442D9E416C73 /* NoteTaker/Models/NotePage.swift */; };
-		473372C33E524975AAC78B2A /* NoteTaker/Services/PDFExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29441A672374715BF3F98D1 /* NoteTaker/Services/PDFExportService.swift */; };
-		4EB73EC7018046FDA864F225 /* NoteTaker/Views/Main/FolioLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9519EC233824ABB8813C89D /* NoteTaker/Views/Main/FolioLibraryView.swift */; };
-		56B2D57D8AFF466FA22AF494 /* NoteTaker/Utils/BrandTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCCDAB01F9CC418BA9D73679 /* NoteTaker/Utils/BrandTheme.swift */; };
-		73404F607A9B40BAB3C41D5E /* NoteTaker/Services/ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E80A5CACB8B4DDE8CE1E5D8 /* NoteTaker/Services/ThemeManager.swift */; };
-		792F156FF432448EA3D0FBC4 /* NoteTaker/App/NoteTakerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6899AA9630B74CB2A051698E /* NoteTaker/App/NoteTakerApp.swift */; };
-		7B7CED353D004E909ECD3806 /* NoteTaker/Models/PaperTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC98A8842BE34B6E9F56F105 /* NoteTaker/Models/PaperTemplate.swift */; };
-		867903EB5DC040138F6919EB /* NoteTaker/Views/Canvas/PaperBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECF7CDDAA8D414490F6AD3A /* NoteTaker/Views/Canvas/PaperBackgroundView.swift */; };
-		87BD2DBC95F642ABA45A91C5 /* NoteTaker/Views/Canvas/FolioImmersiveEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE95D133B9F4A8696CFEB47 /* NoteTaker/Views/Canvas/FolioImmersiveEditorView.swift */; };
-		888F4288CE6E4F7FB221053A /* NoteTaker/Views/Canvas/FolioDocumentPropertiesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE04E66E7A4843AC8B051B7F /* NoteTaker/Views/Canvas/FolioDocumentPropertiesSheet.swift */; };
-		8E46545BCA684D4580590299 /* NoteTaker/Views/Dialogs/NewNotebookSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B7ED849C39448DFBDB0E45C /* NoteTaker/Views/Dialogs/NewNotebookSheet.swift */; };
-		8F2191F8828D445DB8C7CB72 /* NoteTaker/Views/Canvas/PageThumbnailsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0533307E5D24E8D8B8BE548 /* NoteTaker/Views/Canvas/PageThumbnailsSheet.swift */; };
-		9FC1C7DCFF924F8BB0C106E2 /* NoteTaker/Views/Canvas/ZoomWritingWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02B769133D4431F95A213C9 /* NoteTaker/Views/Canvas/ZoomWritingWindowView.swift */; };
-		AD5444E1D4A24B1DB82630FE /* NoteTaker/Utils/FolioTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56908A88E37B4FAC877F4367 /* NoteTaker/Utils/FolioTheme.swift */; };
-		B7E5F1A6D1DF47DD88C2F76A /* NoteTaker/Utils/PageGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D768638A08424FAD5D650B /* NoteTaker/Utils/PageGeometry.swift */; };
-		C324F6911372473895092766 /* NoteTaker/Models/Folder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06184EE2B67D402B977E59C1 /* NoteTaker/Models/Folder.swift */; };
-		C7A0BEB0DD2A4AE89CD8E5E9 /* NoteTaker/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 880C7C26B8F54FC6A21258F4 /* NoteTaker/Assets.xcassets */; };
-		CC3102AEB4A3415C9A497102 /* NoteTaker/Views/Canvas/PencilCanvasContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C411212BB86B43E6BD30A2F2 /* NoteTaker/Views/Canvas/PencilCanvasContainer.swift */; };
-		CE1661072B8C4252A0B86785 /* NoteTaker/Services/DocumentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13412BE512974B2DB8E1F3BF /* NoteTaker/Services/DocumentStore.swift */; };
-		6D2A8E4C0B6F1A3D5E7C9B35 /* NoteTaker/Views/Dialogs/SettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E7C3B9F5D2A4C6E8B0D2F46 /* NoteTaker/Views/Dialogs/SettingsSheet.swift */; };
-		3C8E1A5D7B9F2E4A6C0D8B13 /* NoteTaker/Services/CloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F4B2D6E8A1C3E5B7D9F0A24 /* NoteTaker/Services/CloudSyncManager.swift */; };
-		5A1B7C2E9D4F6A8B0C3E1D27 /* NoteTaker/Services/LibraryStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E3D9A1C5B2F4E6A8D0C1B39 /* NoteTaker/Services/LibraryStorage.swift */; };
-		D4C50A7E7C5F40D097E858EA /* NoteTaker/Models/NoteDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FD191C5DB64BD08F6CFD1A /* NoteTaker/Models/NoteDocument.swift */; };
+		792F156FF432448EA3D0FBC4 /* NoteTakerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6899AA9630B74CB2A051698E /* NoteTakerApp.swift */; };
+		C324F6911372473895092766 /* Folder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06184EE2B67D402B977E59C1 /* Folder.swift */; };
+		D4C50A7E7C5F40D097E858EA /* NoteDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FD191C5DB64BD08F6CFD1A /* NoteDocument.swift */; };
+		46FC3BD2A44A4E7D99B7BB94 /* NotePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB3D5428F7D7442D9E416C73 /* NotePage.swift */; };
+		3A891C0CEEE373382767076E /* PaperRuling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C85AE48729C576233D3CE02 /* PaperRuling.swift */; };
+		7B7CED353D004E909ECD3806 /* PaperTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC98A8842BE34B6E9F56F105 /* PaperTemplate.swift */; };
+		3C8E1A5D7B9F2E4A6C0D8B13 /* CloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F4B2D6E8A1C3E5B7D9F0A24 /* CloudSyncManager.swift */; };
+		CE1661072B8C4252A0B86785 /* DocumentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13412BE512974B2DB8E1F3BF /* DocumentStore.swift */; };
+		5A1B7C2E9D4F6A8B0C3E1D27 /* LibraryStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E3D9A1C5B2F4E6A8D0C1B39 /* LibraryStorage.swift */; };
+		473372C33E524975AAC78B2A /* PDFExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29441A672374715BF3F98D1 /* PDFExportService.swift */; };
+		E026C301655DCED01BD134EE /* SyncMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7999A0694588C9763FC5B68 /* SyncMerge.swift */; };
+		73404F607A9B40BAB3C41D5E /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E80A5CACB8B4DDE8CE1E5D8 /* ThemeManager.swift */; };
+		56B2D57D8AFF466FA22AF494 /* BrandTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCCDAB01F9CC418BA9D73679 /* BrandTheme.swift */; };
+		AD5444E1D4A24B1DB82630FE /* FolioTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56908A88E37B4FAC877F4367 /* FolioTheme.swift */; };
+		B7E5F1A6D1DF47DD88C2F76A /* PageGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D768638A08424FAD5D650B /* PageGeometry.swift */; };
+		12B49E3F4EA24F4BAE24D97A /* PencilInteractionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88438E3DA892475983DD44C2 /* PencilInteractionManager.swift */; };
+		5FEC8174FF4EA07D7E14042D /* ShapeHoldGestureRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD5E6CACCC46D6973EE64D0F /* ShapeHoldGestureRecognizer.swift */; };
+		6B2E4D8F0C3E5F7A9B1C2D3E /* ShapeSnapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F3C7E9B2D4E6F8A0B1C2D /* ShapeSnapper.swift */; };
+		888F4288CE6E4F7FB221053A /* FolioDocumentPropertiesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE04E66E7A4843AC8B051B7F /* FolioDocumentPropertiesSheet.swift */; };
+		84E95BB6D833C0BB377F2D53 /* FolioFloatingToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95204621386096CDF81EDBF6 /* FolioFloatingToolbar.swift */; };
+		87BD2DBC95F642ABA45A91C5 /* FolioImmersiveEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE95D133B9F4A8696CFEB47 /* FolioImmersiveEditorView.swift */; };
+		5DF6DC604D6DE630A6A4F8DD /* FolioPageCanvasCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F78C97F11EA10490722F8CF /* FolioPageCanvasCard.swift */; };
+		A63B88D8F2FB2B364BD84F20 /* FolioQuickSwitcherPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DDD862EFEDCE241992C0194 /* FolioQuickSwitcherPanel.swift */; };
+		3B97D513E27C43558D89AA58 /* PDFPageBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4A12794CD946508B8964D3 /* PDFPageBackgroundView.swift */; };
+		8F2191F8828D445DB8C7CB72 /* PageThumbnailsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0533307E5D24E8D8B8BE548 /* PageThumbnailsSheet.swift */; };
+		867903EB5DC040138F6919EB /* PaperBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECF7CDDAA8D414490F6AD3A /* PaperBackgroundView.swift */; };
+		CC3102AEB4A3415C9A497102 /* PencilCanvasContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C411212BB86B43E6BD30A2F2 /* PencilCanvasContainer.swift */; };
+		3E4A029001D0473BA5862B0A /* TemplatePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C620069089EF4385AC418AC5 /* TemplatePickerSheet.swift */; };
+		4B1D1A2E5AEFF6C9EED0CE3B /* ZoomTargetBoxOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D7C936BCA3C11B7DF5055B7 /* ZoomTargetBoxOverlay.swift */; };
+		D553B13EE410704D0080ED0D /* ZoomWindowState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 626507492147FD8CC52976E6 /* ZoomWindowState.swift */; };
+		9FC1C7DCFF924F8BB0C106E2 /* ZoomWritingWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02B769133D4431F95A213C9 /* ZoomWritingWindowView.swift */; };
+		0FA048ED92F343188D84B68F /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C26DF1E8BE84BF5B901334F /* ShareSheet.swift */; };
+		4ECF073C2E54448C349D491E /* FolderPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D7EE51B0E591727A45D71A /* FolderPickerSheet.swift */; };
+		269D5138E19C447F9F4027B6 /* NewFolderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AFD8CACE5B943BA986693DA /* NewFolderSheet.swift */; };
+		8E46545BCA684D4580590299 /* NewNotebookSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B7ED849C39448DFBDB0E45C /* NewNotebookSheet.swift */; };
+		6D2A8E4C0B6F1A3D5E7C9B35 /* SettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E7C3B9F5D2A4C6E8B0D2F46 /* SettingsSheet.swift */; };
+		4EB73EC7018046FDA864F225 /* FolioLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9519EC233824ABB8813C89D /* FolioLibraryView.swift */; };
+		3CBECABEA47C42E4B68BB223 /* FolioMainContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28874CC10A9E489BA13A75D4 /* FolioMainContainerView.swift */; };
+		93136684D9DD5CE1E174D433 /* LibrarySidebarRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EBDD80CA2DE6CC2D8CFA72C /* LibrarySidebarRows.swift */; };
+		56392D6CBB4ED40B531E2211 /* LibraryTiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E629DA680314F56D25CDB6C /* LibraryTiles.swift */; };
+		C7A0BEB0DD2A4AE89CD8E5E9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 880C7C26B8F54FC6A21258F4 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		7C3D5E9F1A2B4C6D8E0F1A2B /* Config/Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Signing.xcconfig; sourceTree = "<group>"; };
-		5A1F3C7E9B2D4E6F8A0B1C2D /* NoteTaker/Utils/ShapeSnapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Utils/ShapeSnapper.swift; sourceTree = "<group>"; };
-		06184EE2B67D402B977E59C1 /* NoteTaker/Models/Folder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Models/Folder.swift; sourceTree = "<group>"; };
-		07FD191C5DB64BD08F6CFD1A /* NoteTaker/Models/NoteDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Models/NoteDocument.swift; sourceTree = "<group>"; };
-		13412BE512974B2DB8E1F3BF /* NoteTaker/Services/DocumentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Services/DocumentStore.swift; sourceTree = "<group>"; };
-		1E7C3B9F5D2A4C6E8B0D2F46 /* NoteTaker/Views/Dialogs/SettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Dialogs/SettingsSheet.swift; sourceTree = "<group>"; };
-		9F4B2D6E8A1C3E5B7D9F0A24 /* NoteTaker/Services/CloudSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Services/CloudSyncManager.swift; sourceTree = "<group>"; };
-		7E3D9A1C5B2F4E6A8D0C1B39 /* NoteTaker/Services/LibraryStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Services/LibraryStorage.swift; sourceTree = "<group>"; };
-		1C26DF1E8BE84BF5B901334F /* NoteTaker/Views/Components/ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Components/ShareSheet.swift; sourceTree = "<group>"; };
-		1ECF7CDDAA8D414490F6AD3A /* NoteTaker/Views/Canvas/PaperBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Canvas/PaperBackgroundView.swift; sourceTree = "<group>"; };
-		28874CC10A9E489BA13A75D4 /* NoteTaker/Views/Main/FolioMainContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Main/FolioMainContainerView.swift; sourceTree = "<group>"; };
-		4BA4479BDAD84B29A81CE362 /* NoteTaker/Resources/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = NoteTaker/Resources/Info.plist; sourceTree = "<group>"; };
-		4E80A5CACB8B4DDE8CE1E5D8 /* NoteTaker/Services/ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Services/ThemeManager.swift; sourceTree = "<group>"; };
-		56908A88E37B4FAC877F4367 /* NoteTaker/Utils/FolioTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Utils/FolioTheme.swift; sourceTree = "<group>"; };
-		6899AA9630B74CB2A051698E /* NoteTaker/App/NoteTakerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/App/NoteTakerApp.swift; sourceTree = "<group>"; };
+		6899AA9630B74CB2A051698E /* NoteTakerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTakerApp.swift; sourceTree = "<group>"; };
+		06184EE2B67D402B977E59C1 /* Folder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Folder.swift; sourceTree = "<group>"; };
+		07FD191C5DB64BD08F6CFD1A /* NoteDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteDocument.swift; sourceTree = "<group>"; };
+		CB3D5428F7D7442D9E416C73 /* NotePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotePage.swift; sourceTree = "<group>"; };
+		6C85AE48729C576233D3CE02 /* PaperRuling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperRuling.swift; sourceTree = "<group>"; };
+		EC98A8842BE34B6E9F56F105 /* PaperTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperTemplate.swift; sourceTree = "<group>"; };
+		9F4B2D6E8A1C3E5B7D9F0A24 /* CloudSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncManager.swift; sourceTree = "<group>"; };
+		13412BE512974B2DB8E1F3BF /* DocumentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStore.swift; sourceTree = "<group>"; };
+		7E3D9A1C5B2F4E6A8D0C1B39 /* LibraryStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStorage.swift; sourceTree = "<group>"; };
+		B29441A672374715BF3F98D1 /* PDFExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExportService.swift; sourceTree = "<group>"; };
+		E7999A0694588C9763FC5B68 /* SyncMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncMerge.swift; sourceTree = "<group>"; };
+		4E80A5CACB8B4DDE8CE1E5D8 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
+		DCCDAB01F9CC418BA9D73679 /* BrandTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandTheme.swift; sourceTree = "<group>"; };
+		56908A88E37B4FAC877F4367 /* FolioTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioTheme.swift; sourceTree = "<group>"; };
+		A2D768638A08424FAD5D650B /* PageGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageGeometry.swift; sourceTree = "<group>"; };
+		88438E3DA892475983DD44C2 /* PencilInteractionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PencilInteractionManager.swift; sourceTree = "<group>"; };
+		CD5E6CACCC46D6973EE64D0F /* ShapeHoldGestureRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeHoldGestureRecognizer.swift; sourceTree = "<group>"; };
+		5A1F3C7E9B2D4E6F8A0B1C2D /* ShapeSnapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeSnapper.swift; sourceTree = "<group>"; };
+		CE04E66E7A4843AC8B051B7F /* FolioDocumentPropertiesSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioDocumentPropertiesSheet.swift; sourceTree = "<group>"; };
+		95204621386096CDF81EDBF6 /* FolioFloatingToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioFloatingToolbar.swift; sourceTree = "<group>"; };
+		7DE95D133B9F4A8696CFEB47 /* FolioImmersiveEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioImmersiveEditorView.swift; sourceTree = "<group>"; };
+		4F78C97F11EA10490722F8CF /* FolioPageCanvasCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioPageCanvasCard.swift; sourceTree = "<group>"; };
+		3DDD862EFEDCE241992C0194 /* FolioQuickSwitcherPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioQuickSwitcherPanel.swift; sourceTree = "<group>"; };
+		AC4A12794CD946508B8964D3 /* PDFPageBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFPageBackgroundView.swift; sourceTree = "<group>"; };
+		A0533307E5D24E8D8B8BE548 /* PageThumbnailsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageThumbnailsSheet.swift; sourceTree = "<group>"; };
+		1ECF7CDDAA8D414490F6AD3A /* PaperBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperBackgroundView.swift; sourceTree = "<group>"; };
+		C411212BB86B43E6BD30A2F2 /* PencilCanvasContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PencilCanvasContainer.swift; sourceTree = "<group>"; };
+		C620069089EF4385AC418AC5 /* TemplatePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplatePickerSheet.swift; sourceTree = "<group>"; };
+		9D7C936BCA3C11B7DF5055B7 /* ZoomTargetBoxOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomTargetBoxOverlay.swift; sourceTree = "<group>"; };
+		626507492147FD8CC52976E6 /* ZoomWindowState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomWindowState.swift; sourceTree = "<group>"; };
+		C02B769133D4431F95A213C9 /* ZoomWritingWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomWritingWindowView.swift; sourceTree = "<group>"; };
+		1C26DF1E8BE84BF5B901334F /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
+		12D7EE51B0E591727A45D71A /* FolderPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderPickerSheet.swift; sourceTree = "<group>"; };
+		8AFD8CACE5B943BA986693DA /* NewFolderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewFolderSheet.swift; sourceTree = "<group>"; };
+		8B7ED849C39448DFBDB0E45C /* NewNotebookSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewNotebookSheet.swift; sourceTree = "<group>"; };
+		1E7C3B9F5D2A4C6E8B0D2F46 /* SettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheet.swift; sourceTree = "<group>"; };
+		F9519EC233824ABB8813C89D /* FolioLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioLibraryView.swift; sourceTree = "<group>"; };
+		28874CC10A9E489BA13A75D4 /* FolioMainContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioMainContainerView.swift; sourceTree = "<group>"; };
+		9EBDD80CA2DE6CC2D8CFA72C /* LibrarySidebarRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySidebarRows.swift; sourceTree = "<group>"; };
+		3E629DA680314F56D25CDB6C /* LibraryTiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryTiles.swift; sourceTree = "<group>"; };
+		880C7C26B8F54FC6A21258F4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4BA4479BDAD84B29A81CE362 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		52B7F78CC3506A7601E8554E /* Noting-iCloud.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Noting-iCloud.entitlements"; sourceTree = "<group>"; };
+		7C3D5E9F1A2B4C6D8E0F1A2B /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		7D4F1B9CFFFE4E1C9E4D673C /* NoteTaker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NoteTaker.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7DE95D133B9F4A8696CFEB47 /* NoteTaker/Views/Canvas/FolioImmersiveEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Canvas/FolioImmersiveEditorView.swift; sourceTree = "<group>"; };
-		880C7C26B8F54FC6A21258F4 /* NoteTaker/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = NoteTaker/Assets.xcassets; sourceTree = "<group>"; };
-		88438E3DA892475983DD44C2 /* NoteTaker/Utils/PencilInteractionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Utils/PencilInteractionManager.swift; sourceTree = "<group>"; };
-		8AFD8CACE5B943BA986693DA /* NoteTaker/Views/Dialogs/NewFolderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Dialogs/NewFolderSheet.swift; sourceTree = "<group>"; };
-		8B7ED849C39448DFBDB0E45C /* NoteTaker/Views/Dialogs/NewNotebookSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Dialogs/NewNotebookSheet.swift; sourceTree = "<group>"; };
-		A0533307E5D24E8D8B8BE548 /* NoteTaker/Views/Canvas/PageThumbnailsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Canvas/PageThumbnailsSheet.swift; sourceTree = "<group>"; };
-		A2D768638A08424FAD5D650B /* NoteTaker/Utils/PageGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Utils/PageGeometry.swift; sourceTree = "<group>"; };
-		AC4A12794CD946508B8964D3 /* NoteTaker/Views/Canvas/PDFPageBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Canvas/PDFPageBackgroundView.swift; sourceTree = "<group>"; };
-		B29441A672374715BF3F98D1 /* NoteTaker/Services/PDFExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Services/PDFExportService.swift; sourceTree = "<group>"; };
-		C02B769133D4431F95A213C9 /* NoteTaker/Views/Canvas/ZoomWritingWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Canvas/ZoomWritingWindowView.swift; sourceTree = "<group>"; };
-		C411212BB86B43E6BD30A2F2 /* NoteTaker/Views/Canvas/PencilCanvasContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Canvas/PencilCanvasContainer.swift; sourceTree = "<group>"; };
-		C620069089EF4385AC418AC5 /* NoteTaker/Views/Canvas/TemplatePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Canvas/TemplatePickerSheet.swift; sourceTree = "<group>"; };
-		CB3D5428F7D7442D9E416C73 /* NoteTaker/Models/NotePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Models/NotePage.swift; sourceTree = "<group>"; };
-		CE04E66E7A4843AC8B051B7F /* NoteTaker/Views/Canvas/FolioDocumentPropertiesSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Canvas/FolioDocumentPropertiesSheet.swift; sourceTree = "<group>"; };
-		DCCDAB01F9CC418BA9D73679 /* NoteTaker/Utils/BrandTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Utils/BrandTheme.swift; sourceTree = "<group>"; };
-		EC98A8842BE34B6E9F56F105 /* NoteTaker/Models/PaperTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Models/PaperTemplate.swift; sourceTree = "<group>"; };
-		F9519EC233824ABB8813C89D /* NoteTaker/Views/Main/FolioLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTaker/Views/Main/FolioLibraryView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +109,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D9AE4E59FB5849A494DD6208 = {
+			isa = PBXGroup;
+			children = (
+				902FC6763191D71836284C14 /* NoteTaker */,
+				61C9254AAEF228A9D79CD93B /* Config */,
+				D594ACF785844B9CBF9286C4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
 		D594ACF785844B9CBF9286C4 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -94,43 +126,142 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		D9AE4E59FB5849A494DD6208 = {
+		61C9254AAEF228A9D79CD93B /* Config */ = {
 			isa = PBXGroup;
 			children = (
-				6899AA9630B74CB2A051698E /* NoteTaker/App/NoteTakerApp.swift */,
-				A2D768638A08424FAD5D650B /* NoteTaker/Utils/PageGeometry.swift */,
-				56908A88E37B4FAC877F4367 /* NoteTaker/Utils/FolioTheme.swift */,
-				DCCDAB01F9CC418BA9D73679 /* NoteTaker/Utils/BrandTheme.swift */,
-				88438E3DA892475983DD44C2 /* NoteTaker/Utils/PencilInteractionManager.swift */,
-				5A1F3C7E9B2D4E6F8A0B1C2D /* NoteTaker/Utils/ShapeSnapper.swift */,
-				06184EE2B67D402B977E59C1 /* NoteTaker/Models/Folder.swift */,
-				07FD191C5DB64BD08F6CFD1A /* NoteTaker/Models/NoteDocument.swift */,
-				EC98A8842BE34B6E9F56F105 /* NoteTaker/Models/PaperTemplate.swift */,
-				CB3D5428F7D7442D9E416C73 /* NoteTaker/Models/NotePage.swift */,
-				AC4A12794CD946508B8964D3 /* NoteTaker/Views/Canvas/PDFPageBackgroundView.swift */,
-				C411212BB86B43E6BD30A2F2 /* NoteTaker/Views/Canvas/PencilCanvasContainer.swift */,
-				7DE95D133B9F4A8696CFEB47 /* NoteTaker/Views/Canvas/FolioImmersiveEditorView.swift */,
-				C620069089EF4385AC418AC5 /* NoteTaker/Views/Canvas/TemplatePickerSheet.swift */,
-				1ECF7CDDAA8D414490F6AD3A /* NoteTaker/Views/Canvas/PaperBackgroundView.swift */,
-				A0533307E5D24E8D8B8BE548 /* NoteTaker/Views/Canvas/PageThumbnailsSheet.swift */,
-				CE04E66E7A4843AC8B051B7F /* NoteTaker/Views/Canvas/FolioDocumentPropertiesSheet.swift */,
-				C02B769133D4431F95A213C9 /* NoteTaker/Views/Canvas/ZoomWritingWindowView.swift */,
-				1C26DF1E8BE84BF5B901334F /* NoteTaker/Views/Components/ShareSheet.swift */,
-				8B7ED849C39448DFBDB0E45C /* NoteTaker/Views/Dialogs/NewNotebookSheet.swift */,
-				8AFD8CACE5B943BA986693DA /* NoteTaker/Views/Dialogs/NewFolderSheet.swift */,
-				28874CC10A9E489BA13A75D4 /* NoteTaker/Views/Main/FolioMainContainerView.swift */,
-				F9519EC233824ABB8813C89D /* NoteTaker/Views/Main/FolioLibraryView.swift */,
-				B29441A672374715BF3F98D1 /* NoteTaker/Services/PDFExportService.swift */,
-				4E80A5CACB8B4DDE8CE1E5D8 /* NoteTaker/Services/ThemeManager.swift */,
-				13412BE512974B2DB8E1F3BF /* NoteTaker/Services/DocumentStore.swift */,
-				1E7C3B9F5D2A4C6E8B0D2F46 /* NoteTaker/Views/Dialogs/SettingsSheet.swift */,
-				9F4B2D6E8A1C3E5B7D9F0A24 /* NoteTaker/Services/CloudSyncManager.swift */,
-				7E3D9A1C5B2F4E6A8D0C1B39 /* NoteTaker/Services/LibraryStorage.swift */,
-				880C7C26B8F54FC6A21258F4 /* NoteTaker/Assets.xcassets */,
-				4BA4479BDAD84B29A81CE362 /* NoteTaker/Resources/Info.plist */,
-				7C3D5E9F1A2B4C6D8E0F1A2B /* Config/Signing.xcconfig */,
-				D594ACF785844B9CBF9286C4 /* Products */,
+				52B7F78CC3506A7601E8554E /* Noting-iCloud.entitlements */,
+				7C3D5E9F1A2B4C6D8E0F1A2B /* Signing.xcconfig */,
 			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		902FC6763191D71836284C14 /* NoteTaker */ = {
+			isa = PBXGroup;
+			children = (
+				204D088576FC9F4D9AB7FC67 /* App */,
+				8CE9B13846905E9776865310 /* Models */,
+				6F40268571EDD30E890E4715 /* Resources */,
+				416A29D67403C560ED730D2F /* Services */,
+				77D8B0C6F7749A14ABFBA25A /* Utils */,
+				9C8EB1376C228A8092940211 /* Views */,
+				880C7C26B8F54FC6A21258F4 /* Assets.xcassets */,
+			);
+			path = NoteTaker;
+			sourceTree = "<group>";
+		};
+		204D088576FC9F4D9AB7FC67 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6899AA9630B74CB2A051698E /* NoteTakerApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		8CE9B13846905E9776865310 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				06184EE2B67D402B977E59C1 /* Folder.swift */,
+				07FD191C5DB64BD08F6CFD1A /* NoteDocument.swift */,
+				CB3D5428F7D7442D9E416C73 /* NotePage.swift */,
+				6C85AE48729C576233D3CE02 /* PaperRuling.swift */,
+				EC98A8842BE34B6E9F56F105 /* PaperTemplate.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		6F40268571EDD30E890E4715 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				4BA4479BDAD84B29A81CE362 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		416A29D67403C560ED730D2F /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				9F4B2D6E8A1C3E5B7D9F0A24 /* CloudSyncManager.swift */,
+				13412BE512974B2DB8E1F3BF /* DocumentStore.swift */,
+				7E3D9A1C5B2F4E6A8D0C1B39 /* LibraryStorage.swift */,
+				B29441A672374715BF3F98D1 /* PDFExportService.swift */,
+				E7999A0694588C9763FC5B68 /* SyncMerge.swift */,
+				4E80A5CACB8B4DDE8CE1E5D8 /* ThemeManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		77D8B0C6F7749A14ABFBA25A /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+				DCCDAB01F9CC418BA9D73679 /* BrandTheme.swift */,
+				56908A88E37B4FAC877F4367 /* FolioTheme.swift */,
+				A2D768638A08424FAD5D650B /* PageGeometry.swift */,
+				88438E3DA892475983DD44C2 /* PencilInteractionManager.swift */,
+				CD5E6CACCC46D6973EE64D0F /* ShapeHoldGestureRecognizer.swift */,
+				5A1F3C7E9B2D4E6F8A0B1C2D /* ShapeSnapper.swift */,
+			);
+			path = Utils;
+			sourceTree = "<group>";
+		};
+		9C8EB1376C228A8092940211 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				6AA62A89DCE4C84FE19A7684 /* Canvas */,
+				89168938C7D06533E128B35B /* Components */,
+				670BD835C71566C164017293 /* Dialogs */,
+				5F1B016549DF7D2D7D57EDE5 /* Main */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		6AA62A89DCE4C84FE19A7684 /* Canvas */ = {
+			isa = PBXGroup;
+			children = (
+				CE04E66E7A4843AC8B051B7F /* FolioDocumentPropertiesSheet.swift */,
+				95204621386096CDF81EDBF6 /* FolioFloatingToolbar.swift */,
+				7DE95D133B9F4A8696CFEB47 /* FolioImmersiveEditorView.swift */,
+				4F78C97F11EA10490722F8CF /* FolioPageCanvasCard.swift */,
+				3DDD862EFEDCE241992C0194 /* FolioQuickSwitcherPanel.swift */,
+				AC4A12794CD946508B8964D3 /* PDFPageBackgroundView.swift */,
+				A0533307E5D24E8D8B8BE548 /* PageThumbnailsSheet.swift */,
+				1ECF7CDDAA8D414490F6AD3A /* PaperBackgroundView.swift */,
+				C411212BB86B43E6BD30A2F2 /* PencilCanvasContainer.swift */,
+				C620069089EF4385AC418AC5 /* TemplatePickerSheet.swift */,
+				9D7C936BCA3C11B7DF5055B7 /* ZoomTargetBoxOverlay.swift */,
+				626507492147FD8CC52976E6 /* ZoomWindowState.swift */,
+				C02B769133D4431F95A213C9 /* ZoomWritingWindowView.swift */,
+			);
+			path = Canvas;
+			sourceTree = "<group>";
+		};
+		89168938C7D06533E128B35B /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				1C26DF1E8BE84BF5B901334F /* ShareSheet.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		670BD835C71566C164017293 /* Dialogs */ = {
+			isa = PBXGroup;
+			children = (
+				12D7EE51B0E591727A45D71A /* FolderPickerSheet.swift */,
+				8AFD8CACE5B943BA986693DA /* NewFolderSheet.swift */,
+				8B7ED849C39448DFBDB0E45C /* NewNotebookSheet.swift */,
+				1E7C3B9F5D2A4C6E8B0D2F46 /* SettingsSheet.swift */,
+			);
+			path = Dialogs;
+			sourceTree = "<group>";
+		};
+		5F1B016549DF7D2D7D57EDE5 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				F9519EC233824ABB8813C89D /* FolioLibraryView.swift */,
+				28874CC10A9E489BA13A75D4 /* FolioMainContainerView.swift */,
+				9EBDD80CA2DE6CC2D8CFA72C /* LibrarySidebarRows.swift */,
+				3E629DA680314F56D25CDB6C /* LibraryTiles.swift */,
+			);
+			path = Main;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -191,7 +322,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C7A0BEB0DD2A4AE89CD8E5E9 /* NoteTaker/Assets.xcassets in Resources */,
+				C7A0BEB0DD2A4AE89CD8E5E9 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -202,35 +333,46 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				792F156FF432448EA3D0FBC4 /* NoteTaker/App/NoteTakerApp.swift in Sources */,
-				B7E5F1A6D1DF47DD88C2F76A /* NoteTaker/Utils/PageGeometry.swift in Sources */,
-				AD5444E1D4A24B1DB82630FE /* NoteTaker/Utils/FolioTheme.swift in Sources */,
-				56B2D57D8AFF466FA22AF494 /* NoteTaker/Utils/BrandTheme.swift in Sources */,
-				12B49E3F4EA24F4BAE24D97A /* NoteTaker/Utils/PencilInteractionManager.swift in Sources */,
-				6B2E4D8F0C3E5F7A9B1C2D3E /* NoteTaker/Utils/ShapeSnapper.swift in Sources */,
-				C324F6911372473895092766 /* NoteTaker/Models/Folder.swift in Sources */,
-				D4C50A7E7C5F40D097E858EA /* NoteTaker/Models/NoteDocument.swift in Sources */,
-				7B7CED353D004E909ECD3806 /* NoteTaker/Models/PaperTemplate.swift in Sources */,
-				46FC3BD2A44A4E7D99B7BB94 /* NoteTaker/Models/NotePage.swift in Sources */,
-				3B97D513E27C43558D89AA58 /* NoteTaker/Views/Canvas/PDFPageBackgroundView.swift in Sources */,
-				CC3102AEB4A3415C9A497102 /* NoteTaker/Views/Canvas/PencilCanvasContainer.swift in Sources */,
-				87BD2DBC95F642ABA45A91C5 /* NoteTaker/Views/Canvas/FolioImmersiveEditorView.swift in Sources */,
-				3E4A029001D0473BA5862B0A /* NoteTaker/Views/Canvas/TemplatePickerSheet.swift in Sources */,
-				867903EB5DC040138F6919EB /* NoteTaker/Views/Canvas/PaperBackgroundView.swift in Sources */,
-				8F2191F8828D445DB8C7CB72 /* NoteTaker/Views/Canvas/PageThumbnailsSheet.swift in Sources */,
-				888F4288CE6E4F7FB221053A /* NoteTaker/Views/Canvas/FolioDocumentPropertiesSheet.swift in Sources */,
-				9FC1C7DCFF924F8BB0C106E2 /* NoteTaker/Views/Canvas/ZoomWritingWindowView.swift in Sources */,
-				0FA048ED92F343188D84B68F /* NoteTaker/Views/Components/ShareSheet.swift in Sources */,
-				8E46545BCA684D4580590299 /* NoteTaker/Views/Dialogs/NewNotebookSheet.swift in Sources */,
-				269D5138E19C447F9F4027B6 /* NoteTaker/Views/Dialogs/NewFolderSheet.swift in Sources */,
-				3CBECABEA47C42E4B68BB223 /* NoteTaker/Views/Main/FolioMainContainerView.swift in Sources */,
-				4EB73EC7018046FDA864F225 /* NoteTaker/Views/Main/FolioLibraryView.swift in Sources */,
-				473372C33E524975AAC78B2A /* NoteTaker/Services/PDFExportService.swift in Sources */,
-				73404F607A9B40BAB3C41D5E /* NoteTaker/Services/ThemeManager.swift in Sources */,
-				CE1661072B8C4252A0B86785 /* NoteTaker/Services/DocumentStore.swift in Sources */,
-				6D2A8E4C0B6F1A3D5E7C9B35 /* NoteTaker/Views/Dialogs/SettingsSheet.swift in Sources */,
-				3C8E1A5D7B9F2E4A6C0D8B13 /* NoteTaker/Services/CloudSyncManager.swift in Sources */,
-				5A1B7C2E9D4F6A8B0C3E1D27 /* NoteTaker/Services/LibraryStorage.swift in Sources */,
+				792F156FF432448EA3D0FBC4 /* NoteTakerApp.swift in Sources */,
+				C324F6911372473895092766 /* Folder.swift in Sources */,
+				D4C50A7E7C5F40D097E858EA /* NoteDocument.swift in Sources */,
+				46FC3BD2A44A4E7D99B7BB94 /* NotePage.swift in Sources */,
+				3A891C0CEEE373382767076E /* PaperRuling.swift in Sources */,
+				7B7CED353D004E909ECD3806 /* PaperTemplate.swift in Sources */,
+				3C8E1A5D7B9F2E4A6C0D8B13 /* CloudSyncManager.swift in Sources */,
+				CE1661072B8C4252A0B86785 /* DocumentStore.swift in Sources */,
+				5A1B7C2E9D4F6A8B0C3E1D27 /* LibraryStorage.swift in Sources */,
+				473372C33E524975AAC78B2A /* PDFExportService.swift in Sources */,
+				E026C301655DCED01BD134EE /* SyncMerge.swift in Sources */,
+				73404F607A9B40BAB3C41D5E /* ThemeManager.swift in Sources */,
+				56B2D57D8AFF466FA22AF494 /* BrandTheme.swift in Sources */,
+				AD5444E1D4A24B1DB82630FE /* FolioTheme.swift in Sources */,
+				B7E5F1A6D1DF47DD88C2F76A /* PageGeometry.swift in Sources */,
+				12B49E3F4EA24F4BAE24D97A /* PencilInteractionManager.swift in Sources */,
+				5FEC8174FF4EA07D7E14042D /* ShapeHoldGestureRecognizer.swift in Sources */,
+				6B2E4D8F0C3E5F7A9B1C2D3E /* ShapeSnapper.swift in Sources */,
+				888F4288CE6E4F7FB221053A /* FolioDocumentPropertiesSheet.swift in Sources */,
+				84E95BB6D833C0BB377F2D53 /* FolioFloatingToolbar.swift in Sources */,
+				87BD2DBC95F642ABA45A91C5 /* FolioImmersiveEditorView.swift in Sources */,
+				5DF6DC604D6DE630A6A4F8DD /* FolioPageCanvasCard.swift in Sources */,
+				A63B88D8F2FB2B364BD84F20 /* FolioQuickSwitcherPanel.swift in Sources */,
+				3B97D513E27C43558D89AA58 /* PDFPageBackgroundView.swift in Sources */,
+				8F2191F8828D445DB8C7CB72 /* PageThumbnailsSheet.swift in Sources */,
+				867903EB5DC040138F6919EB /* PaperBackgroundView.swift in Sources */,
+				CC3102AEB4A3415C9A497102 /* PencilCanvasContainer.swift in Sources */,
+				3E4A029001D0473BA5862B0A /* TemplatePickerSheet.swift in Sources */,
+				4B1D1A2E5AEFF6C9EED0CE3B /* ZoomTargetBoxOverlay.swift in Sources */,
+				D553B13EE410704D0080ED0D /* ZoomWindowState.swift in Sources */,
+				9FC1C7DCFF924F8BB0C106E2 /* ZoomWritingWindowView.swift in Sources */,
+				0FA048ED92F343188D84B68F /* ShareSheet.swift in Sources */,
+				4ECF073C2E54448C349D491E /* FolderPickerSheet.swift in Sources */,
+				269D5138E19C447F9F4027B6 /* NewFolderSheet.swift in Sources */,
+				8E46545BCA684D4580590299 /* NewNotebookSheet.swift in Sources */,
+				6D2A8E4C0B6F1A3D5E7C9B35 /* SettingsSheet.swift in Sources */,
+				4EB73EC7018046FDA864F225 /* FolioLibraryView.swift in Sources */,
+				3CBECABEA47C42E4B68BB223 /* FolioMainContainerView.swift in Sources */,
+				93136684D9DD5CE1E174D433 /* LibrarySidebarRows.swift in Sources */,
+				56392D6CBB4ED40B531E2211 /* LibraryTiles.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -239,7 +381,7 @@
 /* Begin XCBuildConfiguration section */
 		93E572BA5C7B4A698D018A73 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7C3D5E9F1A2B4C6D8E0F1A2B /* Config/Signing.xcconfig */;
+			baseConfigurationReference = 7C3D5E9F1A2B4C6D8E0F1A2B /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -263,7 +405,7 @@
 		};
 		99F224B84C6B4C248B969A50 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7C3D5E9F1A2B4C6D8E0F1A2B /* Config/Signing.xcconfig */;
+			baseConfigurationReference = 7C3D5E9F1A2B4C6D8E0F1A2B /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;

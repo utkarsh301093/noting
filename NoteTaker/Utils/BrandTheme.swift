@@ -1,37 +1,36 @@
 import SwiftUI
 
-/// Accent, paper and folder colors used across the app.
-public struct BrandTheme {
-    // MARK: - Brand Colors
-    /// Royal purple (#4E2A84)
-    public static let brandPurple = Color(red: 0x4E / 255.0, green: 0x2A / 255.0, blue: 0x84 / 255.0)
-    
-    // MARK: - Academic Accent Colors
-    public static let brandGold = Color(red: 0xD4 / 255.0, green: 0xAF / 255.0, blue: 0x37 / 255.0)
-    public static let financeTeal = Color(red: 0x00 / 255.0, green: 0x7E / 255.0, blue: 0x8A / 255.0)
-    public static let strategyBlue = Color(red: 0x23 / 255.0, green: 0x5C / 255.0, blue: 0x97 / 255.0)
-    public static let marketingCoral = Color(red: 0xE0 / 255.0, green: 0x5A / 255.0, blue: 0x47 / 255.0)
-    public static let analyticsGreen = Color(red: 0x2E / 255.0, green: 0x7D / 255.0, blue: 0x32 / 255.0)
-    public static let slateGray = Color(red: 0x54 / 255.0, green: 0x6E / 255.0, blue: 0x7A / 255.0)
-    
-    // MARK: - Paper Colors
-    public static let paperIvory = Color(red: 0xFC / 255.0, green: 0xFA / 255.0, blue: 0xF2 / 255.0)
-    public static let paperSepia = Color(red: 0xF5 / 255.0, green: 0xEF / 255.0, blue: 0xDC / 255.0)
-    public static let paperDark = Color(red: 0x1A / 255.0, green: 0x1A / 255.0, blue: 0x1C / 255.0)
-    public static let paperMarginRed = Color(red: 0xEE / 255.0, green: 0x77 / 255.0, blue: 0x77 / 255.0)
-    
-    public static let availableFolderColors: [(name: String, color: Color, hex: String)] = [
-        ("Royal Purple", brandPurple, "#4E2A84"),
-        ("Strategy Blue", strategyBlue, "#235C97"),
-        ("Finance Teal", financeTeal, "#007E8A"),
-        ("Analytics Green", analyticsGreen, "#2E7D32"),
-        ("Marketing Coral", marketingCoral, "#E05A47"),
-        ("Gold Accent", brandGold, "#D4AF37"),
-        ("Slate", slateGray, "#546E7A")
+/// Paper, folder and cover colors.
+enum BrandTheme {
+    /// Color of new folders and notebooks: the app's gold accent.
+    static let defaultColorHex = "#b68235"
+
+    static let purple = Color(hex: "#4E2A84")
+    static let teal = Color(hex: "#007E8A")
+    static let slate = Color(hex: "#546E7A")
+    static let bookmark = Color(hex: "#D4AF37")
+
+    // MARK: - Paper
+
+    static let paperIvory = Color(hex: "#FCFAF2")
+    static let paperSepia = Color(hex: "#F5EFDC")
+    static let paperDark = Color(hex: "#1A1A1C")
+    static let paperMarginRed = Color(hex: "#EE7777")
+
+    /// Choices for folder and notebook covers. The hex values are saved in the library.
+    static let coverColors: [(name: String, hex: String)] = [
+        ("Gold", defaultColorHex),
+        ("Purple", "#4E2A84"),
+        ("Blue", "#235C97"),
+        ("Teal", "#007E8A"),
+        ("Green", "#2E7D32"),
+        ("Coral", "#E05A47"),
+        ("Slate", "#546E7A")
     ]
 }
 
 extension Color {
+    /// Parses `#RGB`, `#RRGGBB` or `#AARRGGBB`; anything else becomes black.
     init(hex: String) {
         let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         var int: UInt64 = 0

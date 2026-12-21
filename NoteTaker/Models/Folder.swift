@@ -1,20 +1,20 @@
 import Foundation
 
 /// Represents a folder or subfolder in the hierarchical organization system.
-public struct Folder: Identifiable, Codable, Equatable, Hashable {
-    public let id: UUID
-    public var name: String
-    public var parentId: UUID?
-    public var colorHex: String
-    public var iconName: String
-    public var createdDate: Date
-    public var updatedDate: Date
-    
-    public init(
+struct Folder: Identifiable, Codable, Equatable, Hashable {
+    let id: UUID
+    var name: String
+    var parentId: UUID?
+    var colorHex: String
+    var iconName: String
+    var createdDate: Date
+    var updatedDate: Date
+
+    init(
         id: UUID = UUID(),
         name: String,
         parentId: UUID? = nil,
-        colorHex: String = "#4E2A84",
+        colorHex: String = BrandTheme.defaultColorHex,
         iconName: String = "folder.fill",
         createdDate: Date = Date(),
         updatedDate: Date = Date()

@@ -2,52 +2,66 @@ import Foundation
 import SwiftUI
 import PencilKit
 import PDFKit
+import os
 
 /// A folder plus its nesting depth, for rendering indented folder lists.
-public struct FolderTreeEntry: Identifiable {
-    public let folder: Folder
-    public let depth: Int
-    public var id: UUID { folder.id }
+struct FolderTreeEntry: Identifiable {
+    let folder: Folder
+    let depth: Int
+    var id: UUID { folder.id }
+}
+
+/// Why a PDF couldn't be imported, in words shown to the user.
+enum PDFImportError: LocalizedError {
+    case unreadable
+    case locked
+    case empty
+
+    var errorDescription: String? {
+        switch self {
+        case .unreadable: return "This file isn't a readable PDF."
+        case .locked: return "This PDF is password-protected. Unlock it in Files or Preview and import it again."
+        case .empty: return "This PDF has no pages."
+        }
+    }
 }
 
 /// Library data and on-device persistence: folders, documents, drawings and imported PDFs.
 @MainActor
-public final class DocumentStore: ObservableObject {
-    public static let shared = DocumentStore()
+final class DocumentStore: ObservableObject {
+    static let shared = DocumentStore()
 
     /// Documents in Recently Deleted are purged after this many days.
-    public static let trashRetentionDays = 30
+    static let trashRetentionDays = 30
 
-    @Published public var folders: [Folder] = []
-    @Published public var documents: [NoteDocument] = []
-    @Published public var searchQuery: String = ""
+    @Published var folders: [Folder] = []
+    @Published var documents: [NoteDocument] = []
+    @Published var searchQuery: String = ""
     /// Bumped when a page drawing is written by something other than that page's own canvas
     /// (e.g. the Zoom Window), so on-screen canvases know to reload it.
-    @Published public private(set) var drawingRevisions: [UUID: Int] = [:]
+    @Published private(set) var drawingRevisions: [UUID: Int] = [:]
 
     private let fileManager = FileManager.default
-    private let appSupportURL: URL
+    private let rootURL: URL
     private let drawingsDirectoryURL: URL
     private let pdfsDirectoryURL: URL
-    private let recordingsDirectoryURL: URL
     /// Folder and document metadata, one file per record (see `LibraryStorage`). Also used by
     /// `CloudSyncManager` for the pending-changes journal.
     let storage: LibraryStorage
 
-    public init() {
+    init() {
         let paths = fileManager.urls(for: .documentDirectory, in: .userDomainMask)
         // Folder name can be overridden per build (NOTING_DATA_FOLDER in Config/Signing.xcconfig).
         let folderName = (Bundle.main.object(forInfoDictionaryKey: "NotingDataFolder") as? String)
             .flatMap { $0.isEmpty ? nil : $0 } ?? "NotingData"
         let root = paths.first!.appendingPathComponent(folderName, isDirectory: true)
-        self.appSupportURL = root
+        self.rootURL = root
         self.drawingsDirectoryURL = root.appendingPathComponent("Drawings", isDirectory: true)
         self.pdfsDirectoryURL = root.appendingPathComponent("PDFs", isDirectory: true)
-        self.recordingsDirectoryURL = root.appendingPathComponent("Recordings", isDirectory: true)
         self.storage = LibraryStorage(root: root)
 
         setupDirectories()
-        loadLibrary()
+        loadIfNeeded()
     }
 
     // MARK: - Setup & Directory Management
@@ -55,7 +69,7 @@ public final class DocumentStore: ObservableObject {
     private static let writeOptions = LibraryStorage.writeOptions
 
     private func setupDirectories() {
-        for dir in [appSupportURL, drawingsDirectoryURL, pdfsDirectoryURL] {
+        for dir in [rootURL, drawingsDirectoryURL, pdfsDirectoryURL] {
             try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
             // New files (e.g. copies) inherit the directory's protection class.
             try? fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: dir.path)
@@ -64,13 +78,25 @@ public final class DocumentStore: ObservableObject {
 
     // MARK: - Persistence
 
+    /// False until the library has been read. A silent push can launch the app while the iPad is
+    /// locked, when the files are still encrypted.
+    private(set) var isLoaded = false
+
+    private static let log = Logger(subsystem: "Noting", category: "Store")
+
     /// Writes the folders and documents that changed since the last save.
-    public func saveLibrary() {
+    func saveLibrary() {
+        guard isLoaded else { return }
         storage.save(folders: folders, documents: documents)
     }
 
-    private func loadLibrary() {
+    /// Reads the library, unless that already happened. Does nothing while the iPad is locked, so
+    /// call it again when the app becomes active or the iPad is unlocked.
+    func loadIfNeeded() {
+        guard !isLoaded else { return }
         switch storage.load() {
+        case .locked:
+            return
         case .empty:
             createStarterContent()
         case let .loaded(loadedFolders, loadedDocuments):
@@ -78,6 +104,7 @@ public final class DocumentStore: ObservableObject {
             documents = loadedDocuments
             purgeExpiredTrash()
         }
+        isLoaded = true
         saveLibrary()
     }
 
@@ -85,13 +112,13 @@ public final class DocumentStore: ObservableObject {
 
     /// A fresh install starts with one folder holding one empty notebook.
     private func createStarterContent() {
-        let folder = Folder(name: "My Notes", colorHex: "#b68235", iconName: "folder.fill")
+        let folder = Folder(name: "My Notes", colorHex: BrandTheme.defaultColorHex, iconName: "folder.fill")
         folders.append(folder)
         var notebook = NoteDocument(
             title: "My First Notebook",
             folderId: folder.id,
             type: .notebook,
-            coverColorHex: "#b68235",
+            coverColorHex: BrandTheme.defaultColorHex,
             defaultTemplate: .ruled,
             defaultPaperColor: .ivory
         )
@@ -101,17 +128,24 @@ public final class DocumentStore: ObservableObject {
 
     // MARK: - Folder Queries
 
-    public func subfolders(of parentId: UUID?) -> [Folder] {
-        folders.filter { $0.parentId == parentId }
+    /// Folders directly inside `parentId` (nil = top level). A folder whose parent is gone, e.g.
+    /// deleted on another device, shows up at the top level instead of disappearing.
+    func subfolders(of parentId: UUID?) -> [Folder] {
+        folders.filter { existingFolderId($0.parentId) == parentId }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    public func folder(for id: UUID?) -> Folder? {
+    func folder(for id: UUID?) -> Folder? {
         guard let id = id else { return nil }
         return folders.first { $0.id == id }
     }
 
-    public func breadcrumbPath(for folderId: UUID?) -> [Folder] {
+    /// The id, or nil if there's no such folder (any more).
+    private func existingFolderId(_ id: UUID?) -> UUID? {
+        folder(for: id)?.id
+    }
+
+    func breadcrumbPath(for folderId: UUID?) -> [Folder] {
         guard let folderId = folderId else { return [] }
         var path: [Folder] = []
         var visited: Set<UUID> = []
@@ -125,7 +159,7 @@ public final class DocumentStore: ObservableObject {
     }
 
     /// The folder and every folder nested anywhere beneath it.
-    public func descendantFolderIds(of id: UUID) -> Set<UUID> {
+    func descendantFolderIds(of id: UUID) -> Set<UUID> {
         var result: Set<UUID> = [id]
         var frontier: [UUID] = [id]
         while let next = frontier.popLast() {
@@ -138,7 +172,7 @@ public final class DocumentStore: ObservableObject {
     }
 
     /// All folders in display order (depth-first, alphabetical), with nesting depth.
-    public func folderTree() -> [FolderTreeEntry] {
+    func folderTree() -> [FolderTreeEntry] {
         var result: [FolderTreeEntry] = []
         func visit(_ parentId: UUID?, depth: Int) {
             for f in subfolders(of: parentId) {
@@ -151,12 +185,12 @@ public final class DocumentStore: ObservableObject {
     }
 
     /// Number of direct children (subfolders + live documents) in a folder.
-    public func itemCount(inFolder id: UUID) -> Int {
+    func itemCount(inFolder id: UUID) -> Int {
         subfolders(of: id).count + documents(in: id).count
     }
 
     /// Counts of everything that deleting this folder would remove.
-    public func deletionSummary(forFolder id: UUID) -> (subfolders: Int, documents: Int) {
+    func deletionSummary(forFolder id: UUID) -> (subfolders: Int, documents: Int) {
         let ids = descendantFolderIds(of: id)
         let docCount = activeDocuments.filter { $0.folderId.map(ids.contains) ?? false }.count
         return (ids.count - 1, docCount)
@@ -164,10 +198,10 @@ public final class DocumentStore: ObservableObject {
 
     // MARK: - Folder Operations
 
-    public func createFolder(
+    func createFolder(
         name: String,
         parentId: UUID? = nil,
-        colorHex: String = "#4E2A84",
+        colorHex: String = BrandTheme.defaultColorHex,
         iconName: String = "folder.fill"
     ) -> Folder {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -182,7 +216,7 @@ public final class DocumentStore: ObservableObject {
         return newFolder
     }
 
-    public func renameFolder(id: UUID, to newName: String) {
+    func renameFolder(id: UUID, to newName: String) {
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let idx = folders.firstIndex(where: { $0.id == id }) else { return }
         folders[idx].name = trimmed
@@ -192,7 +226,7 @@ public final class DocumentStore: ObservableObject {
 
     /// Moves a folder under a new parent (nil = top level). Refuses moves into itself or its own subfolders.
     @discardableResult
-    public func moveFolder(id: UUID, to newParentId: UUID?) -> Bool {
+    func moveFolder(id: UUID, to newParentId: UUID?) -> Bool {
         if let target = newParentId, descendantFolderIds(of: id).contains(target) {
             return false
         }
@@ -204,7 +238,7 @@ public final class DocumentStore: ObservableObject {
     }
 
     /// Deletes a folder and all of its subfolders. Documents inside are moved to Recently Deleted.
-    public func deleteFolder(id: UUID) {
+    func deleteFolder(id: UUID) {
         let toDelete = descendantFolderIds(of: id)
         let now = Date()
         for idx in documents.indices where documents[idx].deletedDate == nil {
@@ -220,22 +254,23 @@ public final class DocumentStore: ObservableObject {
     // MARK: - Document Queries
 
     /// Documents that are not in Recently Deleted.
-    public var activeDocuments: [NoteDocument] {
+    var activeDocuments: [NoteDocument] {
         documents.filter { !$0.isInTrash }
     }
 
-    public var trashedDocuments: [NoteDocument] {
+    var trashedDocuments: [NoteDocument] {
         documents.filter { $0.isInTrash }
             .sorted { ($0.deletedDate ?? .distantPast) > ($1.deletedDate ?? .distantPast) }
     }
 
-    public func documents(in folderId: UUID?) -> [NoteDocument] {
+    /// Documents directly inside `folderId` (nil = Home, including any whose folder is gone).
+    func documents(in folderId: UUID?) -> [NoteDocument] {
         activeDocuments
-            .filter { $0.folderId == folderId }
+            .filter { existingFolderId($0.folderId) == folderId }
             .sorted { $0.updatedDate > $1.updatedDate }
     }
 
-    public func searchDocuments(matching query: String) -> [NoteDocument] {
+    func searchDocuments(matching query: String) -> [NoteDocument] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return [] }
         return activeDocuments.filter {
@@ -245,22 +280,22 @@ public final class DocumentStore: ObservableObject {
         .sorted { $0.updatedDate > $1.updatedDate }
     }
 
-    public func favoriteDocuments() -> [NoteDocument] {
+    func favoriteDocuments() -> [NoteDocument] {
         activeDocuments.filter { $0.isFavorite }.sorted { $0.updatedDate > $1.updatedDate }
     }
 
-    public func recentDocuments(limit: Int = 10) -> [NoteDocument] {
+    func recentDocuments(limit: Int = 10) -> [NoteDocument] {
         Array(activeDocuments.sorted { $0.updatedDate > $1.updatedDate }.prefix(limit))
     }
 
     // MARK: - Document Operations
 
-    public func createNotebook(
+    func createNotebook(
         title: String,
         folderId: UUID? = nil,
         template: PaperTemplateType = .ruled,
         paperColor: PaperColor = .ivory,
-        coverColorHex: String = "#4E2A84"
+        coverColorHex: String = BrandTheme.defaultColorHex
     ) -> NoteDocument {
         var doc = NoteDocument(
             title: title.isEmpty ? "Untitled Notebook" : title,
@@ -283,13 +318,13 @@ public final class DocumentStore: ObservableObject {
     }
 
     /// Moves a document to Recently Deleted. Use `permanentlyDeleteDocument` to remove it for good.
-    public func deleteDocument(id: UUID) {
+    func deleteDocument(id: UUID) {
         guard let idx = documents.firstIndex(where: { $0.id == id }) else { return }
         documents[idx].deletedDate = Date()
         saveLibrary()
     }
 
-    public func restoreDocument(id: UUID) {
+    func restoreDocument(id: UUID) {
         guard let idx = documents.firstIndex(where: { $0.id == id }) else { return }
         documents[idx].deletedDate = nil
         // If its folder was deleted in the meantime, restore to Home.
@@ -299,14 +334,14 @@ public final class DocumentStore: ObservableObject {
         saveLibrary()
     }
 
-    public func permanentlyDeleteDocument(id: UUID) {
+    func permanentlyDeleteDocument(id: UUID) {
         guard let doc = documents.first(where: { $0.id == id }) else { return }
         removeFiles(for: doc)
         documents.removeAll { $0.id == id }
         saveLibrary()
     }
 
-    public func emptyTrash() {
+    func emptyTrash() {
         for doc in documents where doc.isInTrash {
             removeFiles(for: doc)
         }
@@ -324,7 +359,7 @@ public final class DocumentStore: ObservableObject {
         documents.removeAll { expiredIds.contains($0.id) }
     }
 
-    /// Removes a document's drawings, PDF, and lecture recordings from disk.
+    /// Removes a document's drawings and PDF from disk.
     private func removeFiles(for doc: NoteDocument) {
         for page in doc.pages {
             removeDrawingFiles(for: page)
@@ -332,14 +367,9 @@ public final class DocumentStore: ObservableObject {
         if let pdfName = doc.pdfFileName {
             removeSyncedFile(at: pdfURL(for: pdfName))
         }
-        if let recordings = try? fileManager.contentsOfDirectory(atPath: recordingsDirectoryURL.path) {
-            for name in recordings where name.hasPrefix(doc.id.uuidString) {
-                try? fileManager.removeItem(at: recordingsDirectoryURL.appendingPathComponent(name))
-            }
-        }
     }
 
-    public func duplicateDocument(id: UUID) {
+    func duplicateDocument(id: UUID) {
         guard let doc = documents.first(where: { $0.id == id }) else { return }
         let newDocId = UUID()
         var newDoc = NoteDocument(
@@ -415,14 +445,14 @@ public final class DocumentStore: ObservableObject {
         storage.noteChange(at: url, deleted: true)
     }
 
-    public func toggleFavorite(documentId: UUID) {
+    func toggleFavorite(documentId: UUID) {
         if let idx = documents.firstIndex(where: { $0.id == documentId }) {
             documents[idx].isFavorite.toggle()
             saveLibrary()
         }
     }
 
-    public func moveDocument(id: UUID, to folderId: UUID?) {
+    func moveDocument(id: UUID, to folderId: UUID?) {
         if let idx = documents.firstIndex(where: { $0.id == id }) {
             documents[idx].folderId = folderId
             documents[idx].updatedDate = Date()
@@ -430,7 +460,7 @@ public final class DocumentStore: ObservableObject {
         }
     }
 
-    public func renameDocument(id: UUID, newTitle: String) {
+    func renameDocument(id: UUID, newTitle: String) {
         if let idx = documents.firstIndex(where: { $0.id == id }) {
             let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
             documents[idx].title = trimmed.isEmpty ? "Untitled Notebook" : trimmed
@@ -439,7 +469,7 @@ public final class DocumentStore: ObservableObject {
         }
     }
 
-    public func setMarginVisible(_ visible: Bool, for documentId: UUID) {
+    func setMarginVisible(_ visible: Bool, for documentId: UUID) {
         guard let idx = documents.firstIndex(where: { $0.id == documentId }) else { return }
         documents[idx].showsMargin = visible
         saveLibrary()
@@ -447,7 +477,7 @@ public final class DocumentStore: ObservableObject {
 
     // MARK: - Page Operations
 
-    public func addPage(
+    func addPage(
         to documentId: UUID,
         templateType: PaperTemplateType? = nil,
         paperColor: PaperColor? = nil,
@@ -477,7 +507,7 @@ public final class DocumentStore: ObservableObject {
         return newPage
     }
 
-    public func deletePage(pageId: UUID, from documentId: UUID) {
+    func deletePage(pageId: UUID, from documentId: UUID) {
         guard let docIdx = documents.firstIndex(where: { $0.id == documentId }) else { return }
         var doc = documents[docIdx]
         guard doc.pages.count > 1 else { return } // Keep at least one page
@@ -495,7 +525,7 @@ public final class DocumentStore: ObservableObject {
         }
     }
 
-    public func duplicatePage(pageId: UUID, in documentId: UUID) {
+    func duplicatePage(pageId: UUID, in documentId: UUID) {
         guard let docIdx = documents.firstIndex(where: { $0.id == documentId }),
               let pageIdx = documents[docIdx].pages.firstIndex(where: { $0.id == pageId }) else { return }
 
@@ -518,14 +548,14 @@ public final class DocumentStore: ObservableObject {
         saveLibrary()
     }
 
-    public func toggleBookmark(pageId: UUID, in documentId: UUID) {
+    func toggleBookmark(pageId: UUID, in documentId: UUID) {
         guard let docIdx = documents.firstIndex(where: { $0.id == documentId }),
               let pageIdx = documents[docIdx].pages.firstIndex(where: { $0.id == pageId }) else { return }
         documents[docIdx].pages[pageIdx].isBookmarked.toggle()
         saveLibrary()
     }
 
-    public func updatePagePaper(pageId: UUID, in documentId: UUID, template: PaperTemplateType? = nil, color: PaperColor? = nil) {
+    func updatePagePaper(pageId: UUID, in documentId: UUID, template: PaperTemplateType? = nil, color: PaperColor? = nil) {
         guard let docIdx = documents.firstIndex(where: { $0.id == documentId }),
               let pageIdx = documents[docIdx].pages.firstIndex(where: { $0.id == pageId }) else { return }
         if let template = template {
@@ -538,7 +568,7 @@ public final class DocumentStore: ObservableObject {
     }
 
     /// Applies paper settings to every non-PDF page and makes them the default for new pages.
-    public func applyPaperToAllPages(in documentId: UUID, template: PaperTemplateType, color: PaperColor) {
+    func applyPaperToAllPages(in documentId: UUID, template: PaperTemplateType, color: PaperColor) {
         guard let docIdx = documents.firstIndex(where: { $0.id == documentId }) else { return }
         for i in documents[docIdx].pages.indices where documents[docIdx].pages[i].pdfPageIndex == nil {
             documents[docIdx].pages[i].templateType = template
@@ -555,13 +585,13 @@ public final class DocumentStore: ObservableObject {
         drawingsDirectoryURL.appendingPathComponent(fileName)
     }
 
-    public func loadDrawing(for page: NotePage) -> PKDrawing {
+    func loadDrawing(for page: NotePage) -> PKDrawing {
         loadDrawing(fileName: page.drawingDataFileName)
     }
 
     /// Saves a page drawing. Pass `notifyCanvases: true` when the write didn't come from the
     /// page's own canvas, so any on-screen canvas for that page reloads it.
-    public func saveDrawing(_ drawing: PKDrawing, for page: NotePage, notifyCanvases: Bool = false) {
+    func saveDrawing(_ drawing: PKDrawing, for page: NotePage, notifyCanvases: Bool = false) {
         saveDrawing(drawing, fileName: page.drawingDataFileName)
         touchDocument(page.documentId)
         if notifyCanvases {
@@ -569,56 +599,66 @@ public final class DocumentStore: ObservableObject {
         }
     }
 
-    public func drawingRevision(for pageId: UUID) -> Int {
+    func drawingRevision(for pageId: UUID) -> Int {
         drawingRevisions[pageId] ?? 0
     }
 
-    public func loadMarginDrawing(for page: NotePage) -> PKDrawing {
+    func loadMarginDrawing(for page: NotePage) -> PKDrawing {
         loadDrawing(fileName: page.marginDrawingFileName)
     }
 
-    public func saveMarginDrawing(_ drawing: PKDrawing, for page: NotePage) {
+    func saveMarginDrawing(_ drawing: PKDrawing, for page: NotePage) {
         saveDrawing(drawing, fileName: page.marginDrawingFileName)
         touchDocument(page.documentId)
     }
 
+    /// Drawings that exist but couldn't be read. They show up blank, so the next stroke must not
+    /// overwrite the file: `saveDrawing` sets it aside first.
+    private var unreadableDrawings: Set<String> = []
+
     private func loadDrawing(fileName: String) -> PKDrawing {
         let url = drawingURL(for: fileName)
-        guard fileManager.fileExists(atPath: url.path),
-              let data = try? Data(contentsOf: url),
-              let drawing = try? PKDrawing(data: data) else {
+        guard fileManager.fileExists(atPath: url.path) else { return PKDrawing() }
+        do {
+            let drawing = try PKDrawing(data: Data(contentsOf: url))
+            unreadableDrawings.remove(fileName)
+            return drawing
+        } catch {
+            Self.log.error("Couldn't read drawing \(fileName, privacy: .public): \(error)")
+            unreadableDrawings.insert(fileName)
             return PKDrawing()
         }
-        return drawing
     }
 
     private func saveDrawing(_ drawing: PKDrawing, fileName: String) {
         let url = drawingURL(for: fileName)
+        if unreadableDrawings.remove(fileName) != nil {
+            storage.quarantine(url)
+        }
         let data = drawing.dataRepresentation()
         do {
             try data.write(to: url, options: Self.writeOptions)
             storage.noteChange(at: url, deleted: false)
         } catch {
-            print("Failed to save drawing \(fileName): \(error)")
+            Self.log.error("Failed to save drawing \(fileName, privacy: .public): \(error)")
         }
     }
 
+    /// Pending "modified" updates, one per document being written in.
+    private var pendingTouches: [UUID: Task<Void, Never>] = [:]
+
     /// Marks a document as modified so it sorts into Recents. Debounced, since this fires on
     /// every stroke and publishing a store change per stroke would re-render every page.
-    private var pendingTouch: DispatchWorkItem?
-
     private func touchDocument(_ documentId: UUID) {
-        pendingTouch?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated {
-                guard let self = self,
-                      let idx = self.documents.firstIndex(where: { $0.id == documentId }) else { return }
-                self.documents[idx].updatedDate = Date()
-                self.saveLibrary()
-            }
+        pendingTouches[documentId]?.cancel()
+        pendingTouches[documentId] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, let self else { return }
+            self.pendingTouches[documentId] = nil
+            guard let idx = self.documents.firstIndex(where: { $0.id == documentId }) else { return }
+            self.documents[idx].updatedDate = Date()
+            self.saveLibrary()
         }
-        pendingTouch = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: work)
     }
 
     // MARK: - Sync
@@ -641,7 +681,7 @@ public final class DocumentStore: ObservableObject {
         do {
             try data.write(to: url, options: Self.writeOptions)
         } catch {
-            print("Failed to apply synced \(path): \(error)")
+            Self.log.error("Failed to apply synced \(path, privacy: .public): \(error)")
             return false
         }
         storage.clearPendingChange(path)
@@ -714,11 +754,11 @@ public final class DocumentStore: ObservableObject {
     // MARK: - PDF File Management
 
     /// File names come from the library file, so only ever use the last path component.
-    public func pdfURL(for fileName: String) -> URL {
+    func pdfURL(for fileName: String) -> URL {
         pdfsDirectoryURL.appendingPathComponent((fileName as NSString).lastPathComponent)
     }
 
-    public func importPDF(from sourceURL: URL, into folderId: UUID?) throws -> NoteDocument {
+    func importPDF(from sourceURL: URL, into folderId: UUID?) throws -> NoteDocument {
         let shouldStopAccessing = sourceURL.startAccessingSecurityScopedResource()
         defer {
             if shouldStopAccessing {
@@ -727,13 +767,13 @@ public final class DocumentStore: ObservableObject {
         }
 
         guard let pdfDoc = PDFDocument(url: sourceURL) else {
-            throw NSError(domain: "DocumentStore", code: 1, userInfo: [NSLocalizedDescriptionKey: "This file isn't a readable PDF."])
+            throw PDFImportError.unreadable
         }
         if pdfDoc.isLocked {
-            throw NSError(domain: "DocumentStore", code: 2, userInfo: [NSLocalizedDescriptionKey: "This PDF is password-protected. Unlock it in Files or Preview and import it again."])
+            throw PDFImportError.locked
         }
         guard pdfDoc.pageCount > 0 else {
-            throw NSError(domain: "DocumentStore", code: 3, userInfo: [NSLocalizedDescriptionKey: "This PDF has no pages."])
+            throw PDFImportError.empty
         }
 
         let newDocId = UUID()

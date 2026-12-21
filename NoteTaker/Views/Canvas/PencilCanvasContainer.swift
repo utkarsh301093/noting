@@ -2,16 +2,16 @@ import SwiftUI
 import PencilKit
 
 /// Routes undo/redo to whichever canvas the user most recently drew on.
-public final class CanvasController: ObservableObject {
-    public weak var canvasView: PKCanvasView?
+final class CanvasController: ObservableObject {
+    weak var canvasView: PKCanvasView?
 
-    public init() {}
+    init() {}
 
-    public func undo() {
+    func undo() {
         canvasView?.undoManager?.undo()
     }
 
-    public func redo() {
+    func redo() {
         canvasView?.undoManager?.redo()
     }
 }
@@ -45,26 +45,26 @@ final class PinnedCanvasView: PKCanvasView {
 /// Drawings are stored in logical (unscaled) page coordinates; `contentScale` maps them onto the
 /// on-screen size, so strokes stay put when the canvas is resized or rotated. The Zoom Window uses a
 /// larger scale plus `contentOffset` to show a magnified part of the same drawing.
-public struct PencilCanvasContainer: UIViewRepresentable {
-    @Binding public var drawing: PKDrawing
-    public var isPencilOnly: Bool
-    public var controller: CanvasController?
-    public var onDrawingChanged: ((PKDrawing) -> Void)?
+struct PencilCanvasContainer: UIViewRepresentable {
+    @Binding var drawing: PKDrawing
+    var isPencilOnly: Bool
+    var controller: CanvasController?
+    var onDrawingChanged: ((PKDrawing) -> Void)?
     /// On-screen points per logical point.
-    public var contentScale: CGFloat
+    var contentScale: CGFloat
     /// Scroll offset in on-screen points (logical origin × scale). Zero for a whole page.
-    public var contentOffset: CGPoint
+    var contentOffset: CGPoint
     /// Scrollable size in on-screen points; nil means the visible bounds.
-    public var contentSize: CGSize?
+    var contentSize: CGSize?
     /// Appearance the ink is displayed in: `.light` over light paper and PDFs, `.dark` over dark paper.
     /// PencilKit stores ink in light-mode colors and adapts it for dark display automatically.
-    public var interfaceStyle: UIUserInterfaceStyle
-    public var showsToolPicker: Bool
-    public var onBeginDrawing: (() -> Void)?
+    var interfaceStyle: UIUserInterfaceStyle
+    var showsToolPicker: Bool
+    var onBeginDrawing: (() -> Void)?
     /// Hold the pencil still at the end of a stroke to turn it into a clean line / shape.
-    public var snapsToShapes: Bool
+    var snapsToShapes: Bool
 
-    public init(
+    init(
         drawing: Binding<PKDrawing>,
         isPencilOnly: Bool = true,
         controller: CanvasController? = nil,
@@ -93,7 +93,7 @@ public struct PencilCanvasContainer: UIViewRepresentable {
     private static var sharedPicker: PKToolPicker?
 
     /// One tool picker for every canvas, so the selected pen carries across pages, margins and the zoom window.
-    public static func sharedToolPicker() -> PKToolPicker {
+    static func sharedToolPicker() -> PKToolPicker {
         if let picker = sharedPicker {
             return picker
         }
@@ -102,11 +102,11 @@ public struct PencilCanvasContainer: UIViewRepresentable {
         return picker
     }
 
-    public func makeCoordinator() -> Coordinator {
+    func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
 
-    public func makeUIView(context: Context) -> PKCanvasView {
+    func makeUIView(context: Context) -> PKCanvasView {
         let canvasView = PinnedCanvasView()
         canvasView.delegate = context.coordinator
         canvasView.isOpaque = false
@@ -137,7 +137,7 @@ public struct PencilCanvasContainer: UIViewRepresentable {
         return canvasView
     }
 
-    public func updateUIView(_ uiView: PKCanvasView, context: Context) {
+    func updateUIView(_ uiView: PKCanvasView, context: Context) {
         let coordinator = context.coordinator
         coordinator.parent = self
 
@@ -170,14 +170,14 @@ public struct PencilCanvasContainer: UIViewRepresentable {
         }
     }
 
-    public static func dismantleUIView(_ uiView: PKCanvasView, coordinator: Coordinator) {
+    static func dismantleUIView(_ uiView: PKCanvasView, coordinator: Coordinator) {
         let picker = PencilCanvasContainer.sharedToolPicker()
         picker.setVisible(false, forFirstResponder: uiView)
         picker.removeObserver(uiView)
         uiView.delegate = nil
     }
 
-    public class Coordinator: NSObject, PKCanvasViewDelegate, UIGestureRecognizerDelegate {
+    class Coordinator: NSObject, PKCanvasViewDelegate, UIGestureRecognizerDelegate {
         var parent: PencilCanvasContainer
         weak var canvasView: PKCanvasView?
         var lastBindingDrawing = PKDrawing()
@@ -298,13 +298,13 @@ public struct PencilCanvasContainer: UIViewRepresentable {
             let scale = max(canvas.zoomScale, 0.01)
             let points = viewPoints.map { CGPoint(x: $0.x / scale, y: $0.y / scale) }
             guard let snapped = ShapeSnapper.snappedStroke(fromPoints: points, tool: tool) else { return false }
-            
+
             // End PencilKit's in-progress stroke. Re-enabling right away doesn't pick the current
             // touch back up, so moving or lifting the pencil afterwards draws nothing extra.
             let base = strokeCountAtStrokeStart
             canvas.drawingGestureRecognizer.isEnabled = false
             canvas.drawingGestureRecognizer.isEnabled = true
-            
+
             // Next turn of the run loop: drop the freehand stroke if PencilKit committed it on
             // cancel, and add the shape in its place.
             DispatchQueue.main.async { [weak self, weak canvas] in
@@ -316,7 +316,7 @@ public struct PencilCanvasContainer: UIViewRepresentable {
             }
             return true
         }
-        
+
         private func snapPendingStroke() {
             guard let base = pendingSnapBaseCount,
                   let canvas = canvasView, canvas.tool is PKInkingTool else { return }
@@ -343,13 +343,13 @@ public struct PencilCanvasContainer: UIViewRepresentable {
             canvas.drawing = newDrawing
         }
 
-        public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
             true
         }
 
         // MARK: PKCanvasViewDelegate
 
-        public func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
+        func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
             // Route undo/redo to the canvas being written on, and keep the tool picker attached to it.
             parent.controller?.canvasView = canvasView
             if isToolPickerVisible && !canvasView.isFirstResponder {
@@ -360,7 +360,7 @@ public struct PencilCanvasContainer: UIViewRepresentable {
             parent.onBeginDrawing?()
         }
 
-        public func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+        func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
             // Programmatic loads aren't user edits: don't echo them back or re-save them.
             guard !isApplyingExternalUpdate else { return }
             let updated = canvasView.drawing

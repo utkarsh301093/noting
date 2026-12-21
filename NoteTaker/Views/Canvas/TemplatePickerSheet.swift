@@ -1,13 +1,13 @@
 import SwiftUI
 
 /// Sheet allowing user to choose paper template type and paper tone.
-public struct TemplatePickerSheet: View {
-    @Binding public var selectedTemplate: PaperTemplateType
-    @Binding public var selectedPaperColor: PaperColor
-    public var onApplyToAllPages: (() -> Void)?
+struct TemplatePickerSheet: View {
+    @Binding var selectedTemplate: PaperTemplateType
+    @Binding var selectedPaperColor: PaperColor
+    var onApplyToAllPages: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
-    
-    public init(
+
+    init(
         selectedTemplate: Binding<PaperTemplateType>,
         selectedPaperColor: Binding<PaperColor>,
         onApplyToAllPages: (() -> Void)? = nil
@@ -16,8 +16,8 @@ public struct TemplatePickerSheet: View {
         self._selectedPaperColor = selectedPaperColor
         self.onApplyToAllPages = onApplyToAllPages
     }
-    
-    public var body: some View {
+
+    var body: some View {
         NavigationStack {
             Form {
                 Section(header: Text("Paper Color & Tone")) {
@@ -29,14 +29,14 @@ public struct TemplatePickerSheet: View {
                                     .frame(height: 54)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 10)
-                                            .stroke(selectedPaperColor == color ? BrandTheme.brandPurple : Color.gray.opacity(0.3), lineWidth: selectedPaperColor == color ? 3 : 1)
+                                            .stroke(selectedPaperColor == color ? Color.accentColor : Color.gray.opacity(0.3), lineWidth: selectedPaperColor == color ? 3 : 1)
                                     )
                                     .overlay(
                                         color == .dark ?
                                         Image(systemName: "moon.fill").foregroundColor(.white.opacity(0.4)).font(.caption) :
                                         nil
                                     )
-                                
+
                                 Text(color.rawValue)
                                     .font(.system(size: 11, weight: selectedPaperColor == color ? .bold : .regular))
                                     .foregroundColor(.primary)
@@ -50,15 +50,15 @@ public struct TemplatePickerSheet: View {
                     }
                     .padding(.vertical, 4)
                 }
-                
+
                 Section(header: Text("Paper Layout & Ruling")) {
                     ForEach(PaperTemplateType.allCases) { template in
                         HStack(spacing: 14) {
                             Image(systemName: template.iconName)
                                 .font(.system(size: 20))
-                                .foregroundColor(selectedTemplate == template ? BrandTheme.brandPurple : .secondary)
+                                .foregroundColor(selectedTemplate == template ? Color.accentColor : .secondary)
                                 .frame(width: 32)
-                            
+
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(template.rawValue)
                                     .font(.system(size: 15, weight: .semibold))
@@ -67,12 +67,12 @@ public struct TemplatePickerSheet: View {
                                     .font(.system(size: 12))
                                     .foregroundColor(.secondary)
                             }
-                            
+
                             Spacer()
-                            
+
                             if selectedTemplate == template {
                                 Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(BrandTheme.brandPurple)
+                                    .foregroundColor(Color.accentColor)
                             }
                         }
                         .contentShape(Rectangle())
@@ -81,7 +81,7 @@ public struct TemplatePickerSheet: View {
                         }
                     }
                 }
-                
+
                 if let applyAll = onApplyToAllPages {
                     Section {
                         Button {
@@ -92,7 +92,7 @@ public struct TemplatePickerSheet: View {
                                 Spacer()
                                 Text("Apply Template to All Pages")
                                     .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(BrandTheme.brandPurple)
+                                    .foregroundColor(Color.accentColor)
                                 Spacer()
                             }
                         }
@@ -107,7 +107,7 @@ public struct TemplatePickerSheet: View {
                         dismiss()
                     }
                     .fontWeight(.semibold)
-                    .foregroundColor(BrandTheme.brandPurple)
+                    .foregroundColor(Color.accentColor)
                 }
             }
         }

@@ -1,17 +1,17 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Folio Library Screen — editorial file browser for folders, notebooks and PDFs.
+/// The library: a file browser for folders, notebooks and PDFs.
 ///
 /// File management:
 /// - Folders (sidebar rows and folder cards): long-press for Open / New Subfolder / Rename / Move / Delete.
 /// - Documents: long-press for Open / Rename / Move / Duplicate / Favorite / Delete, or use Select for bulk actions.
 /// - Deleted documents go to Recently Deleted and can be restored for `DocumentStore.trashRetentionDays` days.
-public struct FolioLibraryView: View {
-    @ObservedObject public var store = DocumentStore.shared
-    @ObservedObject public var theme = ThemeManager.shared
+struct FolioLibraryView: View {
+    @ObservedObject var store = DocumentStore.shared
+    @ObservedObject var theme = ThemeManager.shared
     @ObservedObject private var sync = CloudSyncManager.shared
-    @Binding public var activeDocumentId: UUID?
+    @Binding var activeDocumentId: UUID?
 
     // Navigation & display
     @Binding private var sidebarSelection: SidebarSelection
@@ -157,12 +157,12 @@ public struct FolioLibraryView: View {
         )
     }
 
-    public init(activeDocumentId: Binding<UUID?>, sidebarSelection: Binding<SidebarSelection>) {
+    init(activeDocumentId: Binding<UUID?>, sidebarSelection: Binding<SidebarSelection>) {
         self._activeDocumentId = activeDocumentId
         self._sidebarSelection = sidebarSelection
     }
 
-    public var body: some View {
+    var body: some View {
         HStack(spacing: 0) {
             sidebar
             mainPane
@@ -242,12 +242,14 @@ public struct FolioLibraryView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // Header: Time & Library Title
+            // Header
             VStack(alignment: .leading, spacing: 4) {
-                Text(formattedCurrentTime())
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(FolioTheme.textSecondary(isDark: isDark))
-                    .padding(.top, 4)
+                TimelineView(.everyMinute) { timeline in
+                    Text(timeline.date, format: .dateTime.weekday().month().day().hour().minute())
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(FolioTheme.textSecondary(isDark: isDark))
+                }
+                .padding(.top, 4)
 
                 Text("Library")
                     .font(FolioTheme.serifHeading(size: 34, weight: .regular))
@@ -277,7 +279,7 @@ public struct FolioLibraryView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
-            .background(isDark ? Color(hex: "#2c2b2b") : Color.white)
+            .background(FolioTheme.card(isDark: isDark))
             .cornerRadius(6)
             .overlay(
                 RoundedRectangle(cornerRadius: 6)
@@ -557,10 +559,10 @@ public struct FolioLibraryView: View {
                             .font(.system(size: 13, weight: .semibold))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
-                            .foregroundColor(Color(hex: "#B54D35"))
-                            .background(Color(hex: "#B54D35").opacity(0.1))
+                            .foregroundColor(FolioTheme.destructive)
+                            .background(FolioTheme.destructive.opacity(0.1))
                             .cornerRadius(6)
-                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(hex: "#B54D35").opacity(0.6), lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(FolioTheme.destructive.opacity(0.6), lineWidth: 1))
                     }
                     .buttonStyle(PlainButtonStyle())
                 }
@@ -576,7 +578,7 @@ public struct FolioLibraryView: View {
                     Image(systemName: "arrow.up.arrow.down")
                         .font(.system(size: 14))
                         .frame(width: 34, height: 34)
-                        .background(isDark ? Color(hex: "#282727") : Color.white)
+                        .background(FolioTheme.card(isDark: isDark))
                         .foregroundColor(FolioTheme.text(isDark: isDark))
                         .cornerRadius(6)
                         .overlay(RoundedRectangle(cornerRadius: 6).stroke(FolioTheme.divider(isDark: isDark), lineWidth: 1))
@@ -642,7 +644,7 @@ public struct FolioLibraryView: View {
                 .font(.system(size: 13, weight: .medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
-                .background(isDark ? Color(hex: "#282727") : Color.white)
+                .background(FolioTheme.card(isDark: isDark))
                 .foregroundColor(FolioTheme.text(isDark: isDark))
                 .cornerRadius(6)
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(FolioTheme.divider(isDark: isDark), lineWidth: 1))
@@ -747,7 +749,7 @@ public struct FolioLibraryView: View {
                         folderId: currentFolderId,
                         template: .ruled,
                         paperColor: .ivory,
-                        coverColorHex: "#b68235"
+                        coverColorHex: BrandTheme.defaultColorHex
                     )
                     activeDocumentId = newDoc.id
                 }
@@ -867,7 +869,7 @@ public struct FolioLibraryView: View {
         .font(.system(size: 14))
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
-        .background(isDark ? Color(hex: "#242323") : Color.white)
+        .background(FolioTheme.card(isDark: isDark))
         .cornerRadius(12)
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(FolioTheme.divider(isDark: isDark), lineWidth: 1))
         .shadow(color: Color.black.opacity(isDark ? 0.4 : 0.12), radius: 12, x: 0, y: 4)
@@ -879,7 +881,7 @@ public struct FolioLibraryView: View {
         Button(action: action) {
             Label(title, systemImage: icon)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(destructive ? Color(hex: "#B54D35") : FolioTheme.text(isDark: isDark))
+                .foregroundColor(destructive ? FolioTheme.destructive : FolioTheme.text(isDark: isDark))
                 .opacity(enabled ? 1 : 0.35)
         }
         .buttonStyle(PlainButtonStyle())
@@ -1012,12 +1014,6 @@ public struct FolioLibraryView: View {
         }
     }
 
-    private func formattedCurrentTime() -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "h:mm  E MMM d"
-        return formatter.string(from: Date())
-    }
-
     private func isPresentedBinding<T>(_ item: Binding<T?>) -> Binding<Bool> {
         Binding(
             get: { item.wrappedValue != nil },
@@ -1028,7 +1024,7 @@ public struct FolioLibraryView: View {
 
 // MARK: - Library Helper Types
 
-public enum SidebarSelection: Hashable {
+enum SidebarSelection: Hashable {
     case home
     case recent
     case favorites
@@ -1118,319 +1114,5 @@ extension View {
                 Label("Delete Folder…", systemImage: "trash")
             }
         }
-    }
-}
-
-// MARK: - Sidebar Quick Row
-
-struct SidebarQuickRow: View {
-    let icon: String
-    let title: String
-    let count: Int
-    let isSelected: Bool
-    let isDark: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(.system(size: 15))
-                    .foregroundColor(isSelected ? FolioTheme.accent(isDark: isDark) : FolioTheme.text(isDark: isDark))
-                    .frame(width: 20)
-                Text(title)
-                    .font(.system(size: 14, weight: isSelected ? .semibold : .regular))
-                    .foregroundColor(FolioTheme.text(isDark: isDark))
-                Spacer()
-                Text("\(count)")
-                    .font(.system(size: 12))
-                    .foregroundColor(FolioTheme.textSecondary(isDark: isDark))
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(isSelected ? FolioTheme.accent(isDark: isDark).opacity(0.12) : Color.clear)
-            .cornerRadius(6)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-}
-
-// MARK: - Recursive Sidebar Folder Row
-
-struct FolioFolderTreeRow: View {
-    let folder: Folder
-    @ObservedObject var store: DocumentStore
-    @Binding var selection: SidebarSelection
-    let level: Int
-    let isDark: Bool
-    let actions: FolderActions
-
-    @State private var isExpanded: Bool = true
-
-    private var subfolders: [Folder] {
-        store.subfolders(of: folder.id)
-    }
-
-    private var isSelected: Bool {
-        if case .folder(let id) = selection, id == folder.id {
-            return true
-        }
-        return false
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 6) {
-                if level > 0 {
-                    Spacer().frame(width: CGFloat(level * 16))
-                }
-
-                if !subfolders.isEmpty {
-                    Button {
-                        withAnimation(.spring(response: 0.25)) {
-                            isExpanded.toggle()
-                        }
-                    } label: {
-                        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(FolioTheme.textSecondary(isDark: isDark))
-                            .frame(width: 20, height: 20)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                } else {
-                    Spacer().frame(width: 20)
-                }
-
-                Image(systemName: "folder.fill")
-                    .font(.system(size: 11))
-                    .foregroundColor(Color(hex: folder.colorHex).opacity(0.85))
-
-                Text(folder.name)
-                    .font(.system(size: 13.5, weight: isSelected ? .semibold : .regular))
-                    .foregroundColor(isSelected ? FolioTheme.accent(isDark: isDark) : FolioTheme.text(isDark: isDark))
-                    .lineLimit(1)
-
-                Spacer()
-
-                Text("\(store.itemCount(inFolder: folder.id))")
-                    .font(.system(size: 11))
-                    .foregroundColor(FolioTheme.textSecondary(isDark: isDark))
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-            .background(
-                isSelected ?
-                FolioTheme.accent(isDark: isDark).opacity(0.12) :
-                Color.clear
-            )
-            .cornerRadius(5)
-            .overlay(
-                RoundedRectangle(cornerRadius: 5)
-                    .stroke(isSelected ? FolioTheme.accent(isDark: isDark).opacity(0.4) : Color.clear, lineWidth: 1)
-            )
-            .contentShape(Rectangle())
-            .onTapGesture {
-                actions.open(folder)
-            }
-            .folderContextMenu(folder, actions: actions)
-
-            if isExpanded && !subfolders.isEmpty {
-                ForEach(subfolders) { sub in
-                    FolioFolderTreeRow(
-                        folder: sub,
-                        store: store,
-                        selection: $selection,
-                        level: level + 1,
-                        isDark: isDark,
-                        actions: actions
-                    )
-                }
-            }
-        }
-    }
-}
-
-// MARK: - Folder Card (Mockup 1a)
-
-struct FolioFolderCard: View {
-    let folder: Folder
-    @ObservedObject var store: DocumentStore
-    let isDark: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: "folder")
-                    .font(.system(size: 22))
-                    .foregroundColor(FolioTheme.accent(isDark: isDark))
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(folder.name)
-                        .font(FolioTheme.serifHeading(size: 15, weight: .semibold))
-                        .foregroundColor(FolioTheme.text(isDark: isDark))
-                        .lineLimit(1)
-
-                    let count = store.itemCount(inFolder: folder.id)
-                    Text("\(count) \(count == 1 ? "item" : "items")")
-                        .font(.system(size: 11))
-                        .foregroundColor(FolioTheme.textSecondary(isDark: isDark))
-                }
-                Spacer()
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(width: 190, height: 60)
-            .background(isDark ? Color(hex: "#252424") : Color.white)
-            .cornerRadius(6)
-            .overlay(
-                RoundedRectangle(cornerRadius: 6)
-                    .stroke(FolioTheme.divider(isDark: isDark), lineWidth: 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 6))
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-}
-
-// MARK: - 3:4 Document Preview Tile (Mockup 1a)
-
-struct FolioDocumentTile<MenuItems: View>: View {
-    let document: NoteDocument
-    let subtitle: String
-    let isDark: Bool
-    let isSelectMode: Bool
-    let isSelected: Bool
-    let onSelect: () -> Void
-    @ViewBuilder let menuItems: () -> MenuItems
-
-    var body: some View {
-        Button(action: onSelect) {
-            VStack(alignment: .leading, spacing: 8) {
-                // 3:4 Aspect Ratio Paper Thumbnail
-                ZStack(alignment: .bottomTrailing) {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(isDark ? Color(hex: "#232222") : Color(hex: "#f8f4f4"))
-                        .overlay(
-                            // Ruled lines pattern on paper
-                            VStack(spacing: 6) {
-                                ForEach(0..<14, id: \.self) { _ in
-                                    Rectangle()
-                                        .fill(isDark ? Color(hex: "#343232") : Color(hex: "#e4dfdf"))
-                                        .frame(height: 1)
-                                }
-                            }
-                            .padding(.top, 14)
-                            .padding(.horizontal, 10)
-                        )
-                        .overlay(
-                            // Handwriting preview text
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(document.title)
-                                    .font(FolioTheme.serifHeading(size: 13, weight: .semibold))
-                                    .foregroundColor(isDark ? Color(hex: "#9bb4eb") : Color(hex: "#2A3F70"))
-                                    .lineLimit(2)
-                                    .padding(.top, 14)
-                                    .padding(.horizontal, 12)
-                                Spacer()
-                            }
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(isSelected ? FolioTheme.accent(isDark: isDark) : FolioTheme.divider(isDark: isDark), lineWidth: isSelected ? 2.5 : 1)
-                        )
-                        .aspectRatio(3.0 / 4.0, contentMode: .fit)
-                        .shadow(color: Color.black.opacity(isDark ? 0.3 : 0.08), radius: 4, x: 0, y: 2)
-                        .opacity(document.isInTrash ? 0.6 : 1)
-
-                    if document.type == .pdfDocument {
-                        Text("PDF")
-                            .font(.system(size: 9, weight: .bold))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(FolioTheme.accent(isDark: isDark).opacity(0.18))
-                            .foregroundColor(FolioTheme.accent(isDark: isDark))
-                            .cornerRadius(3)
-                            .padding(8)
-                    }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if isSelectMode {
-                        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 22))
-                            .foregroundColor(isSelected ? FolioTheme.accent(isDark: isDark) : FolioTheme.textSecondary(isDark: isDark))
-                            .background(Circle().fill(isDark ? Color(hex: "#232222") : Color.white).padding(2))
-                            .padding(8)
-                    } else if document.isFavorite && !document.isInTrash {
-                        Image(systemName: "star.fill")
-                            .font(.system(size: 12))
-                            .foregroundColor(FolioTheme.accent(isDark: isDark))
-                            .padding(10)
-                    }
-                }
-
-                // Metadata below
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(document.title)
-                        .font(FolioTheme.serifHeading(size: 14.5, weight: .semibold))
-                        .foregroundColor(FolioTheme.text(isDark: isDark))
-                        .lineLimit(1)
-
-                    Text(subtitle)
-                        .font(.system(size: 11))
-                        .foregroundColor(FolioTheme.textSecondary(isDark: isDark))
-                        .lineLimit(1)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PlainButtonStyle())
-        .contextMenu {
-            if !isSelectMode {
-                menuItems()
-            }
-        }
-    }
-}
-
-// MARK: - One-Tap Blank Notebook Tile (Mockup 1a)
-
-struct FolioBlankNotebookTile: View {
-    let isDark: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                // Dashed outline 3:4 tile
-                ZStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .strokeBorder(
-                            isDark ? Color(hex: "#504e4e") : Color(hex: "#bab6b6"),
-                            style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])
-                        )
-                        .background(isDark ? Color(hex: "#1e1d1d").opacity(0.4) : Color.white.opacity(0.3))
-                        .aspectRatio(3.0 / 4.0, contentMode: .fit)
-
-                    Image(systemName: "plus")
-                        .font(.system(size: 24, weight: .light))
-                        .foregroundColor(FolioTheme.accent(isDark: isDark))
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Blank notebook")
-                        .font(FolioTheme.serifHeading(size: 14.5, weight: .semibold))
-                        .foregroundColor(FolioTheme.accent(isDark: isDark))
-
-                    Text("Ruled · tap to start writing")
-                        .font(.system(size: 11))
-                        .foregroundColor(FolioTheme.textSecondary(isDark: isDark))
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PlainButtonStyle())
     }
 }

@@ -1,136 +1,11 @@
 import SwiftUI
 import PencilKit
 
-/// State for the GoodNotes-style Zoom Window: which region of the page is magnified, and how much.
-/// All geometry is in the page's logical coordinates (see `PageGeometry`).
-public final class ZoomWindowState: ObservableObject {
-    private static let magnificationKey = "folio.zoomMagnification"
-    public static let maxMagnification: CGFloat = 6
-
-    @Published public var isVisible: Bool = false
-    /// Top-left corner of the magnified region on the page.
-    @Published public var origin: CGPoint = CGPoint(x: 80, y: 120)
-    /// How much the dock enlarges the region. The region's size follows from this and the dock's size.
-    @Published public private(set) var magnification: CGFloat
-    /// On-screen size of the dock's writing area, reported by the dock.
-    @Published public var dockSize: CGSize = CGSize(width: 900, height: 250) {
-        didSet { setMagnification(magnification) }
-    }
-    @Published public var autoAdvanceTriggered: Bool = false
-    /// Bumped whenever the region jumps by navigation (not by dragging), so the page can scroll to follow it.
-    @Published public private(set) var navigationCount: Int = 0
-    /// Logical size of the page being written on, used to keep the region on the page.
-    @Published public var pageSize: CGSize = PageGeometry.notebookSize {
-        didSet { setMagnification(magnification) }
-    }
-    /// Where a new line starts: the ruled margin on notebook pages, the page edge on PDFs.
-    public var leftMarginX: CGFloat = 80
-
-    public var regionSize: CGSize {
-        CGSize(width: dockSize.width / magnification, height: dockSize.height / magnification)
-    }
-
-    public var targetRect: CGRect {
-        CGRect(origin: origin, size: regionSize)
-    }
-
-    public init() {
-        let saved = CGFloat(UserDefaults.standard.double(forKey: Self.magnificationKey))
-        magnification = saved > 0 ? saved : 2.8
-    }
-
-    /// Smallest magnification that still keeps the region on the page.
-    private var minMagnification: CGFloat {
-        max(1.2, dockSize.width / max(pageSize.width, 1), dockSize.height / max(pageSize.height, 1))
-    }
-
-    public func setMagnification(_ value: CGFloat) {
-        let clamped = min(max(value, minMagnification), Self.maxMagnification)
-        if clamped != magnification {
-            magnification = clamped
-            UserDefaults.standard.set(Double(clamped), forKey: Self.magnificationKey)
-        }
-        clamp()
-    }
-
-    /// Resize the region on the page (keeping its top-left corner); the dock's magnification follows.
-    public func resizeRegion(toWidth width: CGFloat) {
-        setMagnification(dockSize.width / max(width, 1))
-    }
-
-    public func move(to point: CGPoint) {
-        origin = point
-        clamp()
-    }
-
-    /// Put the region at the start of the line nearest `y`.
-    public func moveToLine(near y: CGFloat, lineHeight: CGFloat) {
-        let snapped = (y / lineHeight).rounded() * lineHeight
-        navigate(to: CGPoint(x: leftMarginX, y: snapped))
-    }
-
-    /// Put the region at the start of the page's first line.
-    public func moveToPageStart(lineHeight: CGFloat) {
-        navigate(to: CGPoint(x: leftMarginX, y: lineHeight))
-    }
-
-    private func navigate(to point: CGPoint) {
-        move(to: point)
-        navigationCount += 1
-    }
-
-    private var isAtLineEnd: Bool { origin.x + regionSize.width >= pageSize.width - 1 }
-    private var isAtLineStart: Bool { origin.x <= leftMarginX + 1 }
-    private var isAtPageBottom: Bool { origin.y >= pageSize.height - regionSize.height - 1 }
-
-    /// Step right along the line; at the end of the line, wrap to the next one.
-    /// Returns false when there's no room left on this page.
-    @discardableResult
-    public func advanceRight(lineHeight: CGFloat) -> Bool {
-        autoAdvanceTriggered = false
-        if isAtLineEnd {
-            return nextLine(lineHeight: lineHeight)
-        }
-        navigate(to: CGPoint(x: origin.x + regionSize.width * 0.75, y: origin.y))
-        return true
-    }
-
-    /// Step left along the line; at the start of the line, go back to the end of the previous one.
-    public func advanceLeft(lineHeight: CGFloat) {
-        autoAdvanceTriggered = false
-        if isAtLineStart {
-            guard origin.y - lineHeight >= 0 else { return }
-            navigate(to: CGPoint(x: pageSize.width, y: origin.y - lineHeight))
-        } else {
-            navigate(to: CGPoint(x: max(leftMarginX, origin.x - regionSize.width * 0.75), y: origin.y))
-        }
-    }
-
-    /// Returns false when there's no room left on this page.
-    @discardableResult
-    public func nextLine(lineHeight: CGFloat) -> Bool {
-        autoAdvanceTriggered = false
-        guard !isAtPageBottom else { return false }
-        navigate(to: CGPoint(x: leftMarginX, y: origin.y + lineHeight))
-        return true
-    }
-
-    private func clamp() {
-        let size = regionSize
-        let maxX = max(0, pageSize.width - size.width)
-        let maxY = max(0, pageSize.height - size.height)
-        let clamped = CGPoint(x: min(max(0, origin.x), maxX), y: min(max(0, origin.y), maxY))
-        if clamped != origin {
-            origin = clamped
-        }
-    }
-}
-
 /// Magnified writing dock at the bottom of the screen. It's a second canvas bound to the same page
 /// drawing, zoomed into the target region — ink appears on the page as you write, and anything
 /// already on the page shows up here.
-public struct ZoomWritingWindowView: View {
-    @ObservedObject public var state: ZoomWindowState
+struct ZoomWritingWindowView: View {
+    @ObservedObject var state: ZoomWindowState
     let templateType: PaperTemplateType
     let paperColor: PaperColor
     /// PDF page shown behind the ink, if this is a PDF page.
@@ -154,7 +29,7 @@ public struct ZoomWritingWindowView: View {
     private var isPdfPage: Bool { pdfURL != nil && pdfPageIndex != nil }
     private var inkIsDark: Bool { !isPdfPage && paperColor.isDark }
 
-    public var body: some View {
+    var body: some View {
         VStack(spacing: 0) {
             header
 
@@ -353,100 +228,5 @@ struct AutoAdvanceZoneOverlay: View {
         }
         .frame(width: width, height: height, alignment: .topLeading)
         .allowsHitTesting(false)
-    }
-}
-
-// MARK: - Target Box Overlay on Main Canvas
-
-/// Draggable frame on the page showing which region the Zoom Window is magnifying. The corner
-/// handle (like an iPadOS window's) resizes the region, which sets the dock's magnification.
-public struct TargetBoxOverlay: View {
-    @ObservedObject public var state: ZoomWindowState
-    let isDark: Bool
-
-    @State private var dragStartOrigin: CGPoint?
-    @State private var resizeStartWidth: CGFloat?
-    @State private var isResizing = false
-
-    public init(state: ZoomWindowState, isDark: Bool) {
-        self.state = state
-        self.isDark = isDark
-    }
-
-    public var body: some View {
-        let rect = state.targetRect
-        let accent = FolioTheme.accent(isDark: isDark)
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 6)
-                .stroke(accent, lineWidth: 2.0)
-                .background(accent.opacity(0.08))
-                .frame(width: rect.width, height: rect.height)
-                .position(x: rect.midX, y: rect.midY)
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            let start = dragStartOrigin ?? state.origin
-                            dragStartOrigin = start
-                            state.move(to: CGPoint(
-                                x: start.x + value.translation.width,
-                                y: start.y + value.translation.height
-                            ))
-                        }
-                        .onEnded { _ in dragStartOrigin = nil }
-                )
-
-            Image(systemName: "arrow.up.and.down.and.arrow.left.and.right")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundColor(.white)
-                .frame(width: 22, height: 22)
-                .background(accent)
-                .clipShape(Circle())
-                .position(x: rect.maxX - 10, y: rect.minY + 10)
-                .allowsHitTesting(false)
-
-            if isResizing {
-                Text(String(format: "%.1f×", state.magnification))
-                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(accent))
-                    .position(x: rect.midX, y: rect.midY)
-                    .allowsHitTesting(false)
-            }
-
-            resizeHandle(accent: accent)
-                .position(x: rect.maxX, y: rect.maxY)
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { value in
-                            let startWidth = resizeStartWidth ?? state.regionSize.width
-                            resizeStartWidth = startWidth
-                            isResizing = true
-                            // Follow whichever direction the finger moves further; the box keeps the dock's shape.
-                            let aspect = state.dockSize.width / max(state.dockSize.height, 1)
-                            let dx = value.translation.width
-                            let dy = value.translation.height * aspect
-                            state.resizeRegion(toWidth: startWidth + (abs(dx) >= abs(dy) ? dx : dy))
-                        }
-                        .onEnded { _ in
-                            resizeStartWidth = nil
-                            withAnimation(.easeOut(duration: 0.2)) { isResizing = false }
-                        }
-                )
-                .accessibilityLabel("Resize zoom region")
-        }
-    }
-
-    /// A rounded corner bracket hugging the box's bottom-right corner, with a larger touch target.
-    private func resizeHandle(accent: Color) -> some View {
-        // The frame is centred on the corner (20, 20); the bracket sits just outside it.
-        Path { path in
-            path.move(to: CGPoint(x: 25, y: 4))
-            path.addQuadCurve(to: CGPoint(x: 4, y: 25), control: CGPoint(x: 25, y: 25))
-        }
-        .stroke(accent.opacity(isResizing ? 1 : 0.85), style: StrokeStyle(lineWidth: isResizing ? 6 : 5, lineCap: .round))
-        .frame(width: 40, height: 40)
-        .contentShape(Rectangle())
     }
 }

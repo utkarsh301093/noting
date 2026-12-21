@@ -2,16 +2,17 @@ import Foundation
 import CloudKit
 import PencilKit
 import UIKit
+import os
 
 /// Where the library is synced. Only iCloud is implemented so far.
-public enum SyncProvider: String, CaseIterable, Identifiable {
+enum SyncProvider: String, CaseIterable, Identifiable {
     case off
     case iCloud
     case googleDrive
 
-    public var id: String { rawValue }
+    var id: String { rawValue }
 
-    public var title: String {
+    var title: String {
         switch self {
         case .off: return "Off"
         case .iCloud: return "iCloud"
@@ -19,21 +20,21 @@ public enum SyncProvider: String, CaseIterable, Identifiable {
         }
     }
 
-    public var isAvailable: Bool { self != .googleDrive }
+    var isAvailable: Bool { self != .googleDrive }
 }
 
 /// How often the library syncs. Only Instant syncs in the background (iCloud push); the timed
 /// modes run while Noting is open, plus whenever it is opened.
-public enum SyncFrequency: String, CaseIterable, Identifiable {
+enum SyncFrequency: String, CaseIterable, Identifiable {
     case instant
     case every5Minutes
     case every15Minutes
     case hourly
     case manual
 
-    public var id: String { rawValue }
+    var id: String { rawValue }
 
-    public var title: String {
+    var title: String {
         switch self {
         case .instant: return "Instant"
         case .every5Minutes: return "Every 5 Minutes"
@@ -65,10 +66,10 @@ public enum SyncFrequency: String, CaseIterable, Identifiable {
 /// - documents: the newer version wins, but pages that only the other version has are kept;
 /// - drawings: strokes from both versions are combined, so no ink is lost.
 @MainActor
-public final class CloudSyncManager: ObservableObject {
-    public static let shared = CloudSyncManager()
+final class CloudSyncManager: ObservableObject {
+    static let shared = CloudSyncManager()
 
-    public enum Status: Equatable {
+    enum Status: Equatable {
         case off
         /// This build has no iCloud container configured.
         case notConfigured
@@ -78,7 +79,7 @@ public final class CloudSyncManager: ObservableObject {
         case error(String)
     }
 
-    @Published public var provider: SyncProvider {
+    @Published var provider: SyncProvider {
         didSet {
             guard provider != oldValue else { return }
             UserDefaults.standard.set(provider.rawValue, forKey: Keys.provider)
@@ -86,7 +87,7 @@ public final class CloudSyncManager: ObservableObject {
         }
     }
 
-    @Published public var frequency: SyncFrequency {
+    @Published var frequency: SyncFrequency {
         didSet {
             guard frequency != oldValue else { return }
             UserDefaults.standard.set(frequency.rawValue, forKey: Keys.frequency)
@@ -94,21 +95,21 @@ public final class CloudSyncManager: ObservableObject {
         }
     }
 
-    @Published public private(set) var status: Status = .off
-    @Published public private(set) var lastSyncDate: Date?
-    @Published public private(set) var pendingCount = 0
+    @Published private(set) var status: Status = .off
+    @Published private(set) var lastSyncDate: Date?
+    @Published private(set) var pendingCount = 0
     /// Something the user should know that isn't an error, e.g. sync was turned off because the
     /// iCloud account changed.
-    @Published public var notice: String?
+    @Published var notice: String?
 
     /// The CloudKit container from the build settings (`NOTING_ICLOUD_CONTAINER`); nil if not set.
-    public static let containerIdentifier: String? = {
+    static let containerIdentifier: String? = {
         let value = Bundle.main.object(forInfoDictionaryKey: "NotingCloudKitContainer") as? String
         guard let value = value?.trimmingCharacters(in: .whitespaces), !value.isEmpty, !value.hasPrefix("$(") else { return nil }
         return value
     }()
 
-    public var isICloudConfigured: Bool { Self.containerIdentifier != nil }
+    var isICloudConfigured: Bool { Self.containerIdentifier != nil }
 
     private enum Keys {
         static let provider = "NotingSyncProvider"
@@ -117,6 +118,7 @@ public final class CloudSyncManager: ObservableObject {
         static let initialSyncDone = "NotingSyncInitialSyncDone"
     }
 
+    private static let log = Logger(subsystem: "Noting", category: "Sync")
     private static let zoneID = CKRecordZone.ID(zoneName: "NotingLibrary")
     private static let recordType = "LibraryFile"
 
@@ -157,27 +159,38 @@ public final class CloudSyncManager: ObservableObject {
         }
 
         NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.catchUpAfterUnlock() }
+            MainActor.assumeIsolated { self?.deviceUnlocked() }
         }
     }
 
     // MARK: - Lifecycle
 
     /// Starts syncing if the user turned it on. Call once at launch.
-    public func start() {
+    func start() {
         restart()
     }
 
     /// Call when the app comes to the foreground.
-    public func appDidBecomeActive() {
-        guard engine != nil else { return }
-        guard isInitialSyncDone else {
-            if case .error = status { restart() } // the first sync failed earlier; try it again
+    func appDidBecomeActive() {
+        store.loadIfNeeded()
+        guard provider == .iCloud else { return }
+        guard engine != nil, isInitialSyncDone else {
+            // Starting failed earlier (offline, signed out, iPad locked): try again.
+            if status != .syncing { restart() }
             return
         }
         catchUpAfterUnlock()
         if frequency != .manual {
             Task { await syncNow() }
+        }
+    }
+
+    private func deviceUnlocked() {
+        store.loadIfNeeded()
+        if engine != nil {
+            catchUpAfterUnlock()
+        } else if provider == .iCloud, status != .syncing {
+            restart()
         }
     }
 
@@ -189,6 +202,12 @@ public final class CloudSyncManager: ObservableObject {
         }
         guard let containerId = Self.containerIdentifier else {
             status = .notConfigured
+            return
+        }
+        // Launched by a push while the iPad is locked: the library can't be read or merged yet.
+        // `deviceUnlocked` and `appDidBecomeActive` start sync once it can.
+        guard store.isLoaded else {
+            status = .idle
             return
         }
         generation += 1
@@ -244,7 +263,7 @@ public final class CloudSyncManager: ObservableObject {
 
         if let interval = frequency.interval {
             timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { Task { await self?.syncNow() } }
+                Task { @MainActor in await self?.syncNow() }
             }
         }
         if frequency != .manual {
@@ -283,8 +302,12 @@ public final class CloudSyncManager: ObservableObject {
     }
 
     /// Fetches and sends now, regardless of the frequency setting.
-    public func syncNow() async {
-        guard let engine = engine else { return }
+    func syncNow() async {
+        // Without a finished first sync, local notes aren't queued yet and "Up to date" would be wrong.
+        guard let engine = engine, isInitialSyncDone else {
+            if provider == .iCloud, status != .syncing { restart() }
+            return
+        }
         status = .syncing
         do {
             try await engine.fetchChanges()
@@ -356,7 +379,10 @@ public final class CloudSyncManager: ObservableObject {
               let url = store.storage.url(forSyncedPath: path) else { return nil }
         let readDate = Date()
         guard let data = try? Data(contentsOf: url) else {
-            store.storage.clearPendingChange(path, unlessChangedAfter: readDate) // file is gone; nothing to send
+            // Gone: nothing to send. Still there but unreadable (just locked): keep it pending.
+            if !fileManager.fileExists(atPath: url.path) {
+                store.storage.clearPendingChange(path, unlessChangedAfter: readDate)
+            }
             return nil
         }
 
@@ -445,7 +471,7 @@ public final class CloudSyncManager: ObservableObject {
                 store.applySyncedFile(path: path, data: remoteData)
                 return
             }
-            let merged = Self.merge(local, remote)
+            let merged = SyncMerge.merge(local, remote)
             if merged.strokes.count == remote.strokes.count {
                 store.applySyncedFile(path: path, data: remoteData)
             } else {
@@ -474,43 +500,13 @@ public final class CloudSyncManager: ObservableObject {
                 return
             }
             let merged = remoteIsNewer
-                ? Self.merge(newer: remoteDoc, older: localDoc)
-                : Self.merge(newer: localDoc, older: remoteDoc)
+                ? SyncMerge.merge(newer: remoteDoc, older: localDoc)
+                : SyncMerge.merge(newer: localDoc, older: remoteDoc)
             store.applySyncedFile(path: path, data: remoteData)
             if merged != remoteDoc {
                 store.saveMergedDocument(merged)
             }
         }
-    }
-
-    /// The newer document, plus any pages only the older one has (added on the other device),
-    /// inserted after the page they followed there.
-    static func merge(newer: NoteDocument, older: NoteDocument) -> NoteDocument {
-        var result = newer
-        let known = Set(newer.pages.map(\.id))
-        for (index, page) in older.pages.enumerated() where !known.contains(page.id) {
-            let previousId = index > 0 ? older.pages[index - 1].id : nil
-            let insertAt = previousId.flatMap { id in result.pages.firstIndex { $0.id == id }.map { $0 + 1 } } ?? result.pages.count
-            result.pages.insert(page, at: insertAt)
-        }
-        for i in result.pages.indices {
-            result.pages[i].pageIndex = i
-        }
-        return result
-    }
-
-    /// All strokes of both drawings, without the ones they share.
-    static func merge(_ a: PKDrawing, _ b: PKDrawing) -> PKDrawing {
-        func key(_ stroke: PKStroke) -> String {
-            let bounds = stroke.renderBounds
-            return "\(stroke.path.creationDate.timeIntervalSinceReferenceDate)|\(stroke.path.count)|\(stroke.ink.inkType.rawValue)|\(bounds.origin.x),\(bounds.origin.y),\(bounds.width),\(bounds.height)"
-        }
-        var seen = Set(a.strokes.map(key))
-        var strokes = a.strokes
-        for stroke in b.strokes where seen.insert(key(stroke)).inserted {
-            strokes.append(stroke)
-        }
-        return PKDrawing(strokes: strokes)
     }
 
     // MARK: - Sent changes
@@ -627,7 +623,7 @@ public final class CloudSyncManager: ObservableObject {
         do {
             try JSONEncoder().encode(state).write(to: stateURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         } catch {
-            print("Failed to save sync state: \(error)")
+            Self.log.error("Failed to save sync state: \(error)")
         }
     }
 
@@ -712,7 +708,7 @@ public final class CloudSyncManager: ObservableObject {
 // MARK: - CKSyncEngineDelegate
 
 extension CloudSyncManager: CKSyncEngineDelegate {
-    public func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
+    func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
         guard syncEngine === engine else { return } // from an engine that was stopped since
         switch event {
         case .stateUpdate(let update):
@@ -745,7 +741,7 @@ extension CloudSyncManager: CKSyncEngineDelegate {
         }
     }
 
-    public func nextRecordZoneChangeBatch(_ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine) async -> CKSyncEngine.RecordZoneChangeBatch? {
+    func nextRecordZoneChangeBatch(_ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine) async -> CKSyncEngine.RecordZoneChangeBatch? {
         guard syncEngine === engine else { return nil }
         let changes = syncEngine.state.pendingRecordZoneChanges.filter { context.options.scope.contains($0) }
         return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: changes) { recordID in
