@@ -15,7 +15,7 @@ import os
 final class PencilInteractionManager: NSObject, UIPencilInteractionDelegate, PKToolPickerObserver {
     static let shared = PencilInteractionManager()
 
-    private let log = Logger(subsystem: "Noting", category: "PencilDoubleTap")
+    private let log = Logger(subsystem: "OkNoted", category: "PencilDoubleTap")
 
     /// Tool history, keyed by tool picker item identifier on iPadOS 18+ (where the picker selects
     /// items, not tools) and by tool on iPadOS 17.

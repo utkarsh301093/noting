@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**Noting** — a private, on-device, handwriting-first iPad note-taking app (SwiftUI + PencilKit + PDFKit, iPadOS 17+, no third-party dependencies; the only network code is opt-in iCloud sync via CloudKit). Public repo; the app is AI-generated and meant to be forked and customized. Internal type names still use the old name "Folio" (`FolioLibraryView`, `FolioTheme`, …) — that's intentional; only user-visible strings say "Noting".
+**OkNoted** — a private, on-device, handwriting-first iPad note-taking app (SwiftUI + PencilKit + PDFKit, iPadOS 17+, no third-party dependencies; the only network code is opt-in iCloud sync via CloudKit). Public repo; the app is AI-generated and meant to be forked and customized. The app was called "Folio", then "Noting". User-visible strings say "OkNoted"; type names still start with `Folio`, and storage, build-setting and CloudKit identifiers still start with `Noting`/`NOTING_`. Never rename those identifiers (data folder, `UserDefaults` keys, `NotingSync`, the `NotingLibrary` zone, the entitlements file): existing installs would lose track of their notes or sync state.
 
 ## Build & test
 

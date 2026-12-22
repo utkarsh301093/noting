@@ -82,7 +82,7 @@ final class DocumentStore: ObservableObject {
     /// locked, when the files are still encrypted.
     private(set) var isLoaded = false
 
-    private static let log = Logger(subsystem: "Noting", category: "Store")
+    private static let log = Logger(subsystem: "OkNoted", category: "Store")
 
     /// Writes the folders and documents that changed since the last save.
     func saveLibrary() {

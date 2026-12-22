@@ -63,7 +63,7 @@ final class LibraryStorage {
     /// Thrown while reading when a file is there but protected. Never treat this as corruption.
     private struct FileLocked: Error {}
 
-    private static let log = Logger(subsystem: "Noting", category: "Storage")
+    private static let log = Logger(subsystem: "OkNoted", category: "Storage")
 
     private let fileManager = FileManager.default
     private let root: URL

@@ -24,7 +24,7 @@ enum SyncProvider: String, CaseIterable, Identifiable {
 }
 
 /// How often the library syncs. Only Instant syncs in the background (iCloud push); the timed
-/// modes run while Noting is open, plus whenever it is opened.
+/// modes run while OkNoted is open, plus whenever it is opened.
 enum SyncFrequency: String, CaseIterable, Identifiable {
     case instant
     case every5Minutes
@@ -118,7 +118,7 @@ final class CloudSyncManager: ObservableObject {
         static let initialSyncDone = "NotingSyncInitialSyncDone"
     }
 
-    private static let log = Logger(subsystem: "Noting", category: "Sync")
+    private static let log = Logger(subsystem: "OkNoted", category: "Sync")
     private static let zoneID = CKRecordZone.ID(zoneName: "NotingLibrary")
     private static let recordType = "LibraryFile"
 
@@ -595,7 +595,7 @@ final class CloudSyncManager: ObservableObject {
             restart()
         default:
             resetSyncState()
-            notice = "Noting's data was removed from iCloud, so sync was turned off. Your notes are still on this iPad; turn sync on to upload them again."
+            notice = "OkNoted's data was removed from iCloud, so sync was turned off. Your notes are still on this iPad; turn sync on to upload them again."
             provider = .off
         }
     }
@@ -696,10 +696,10 @@ final class CloudSyncManager: ObservableObject {
     private static func describe(_ error: Error) -> String {
         guard let error = error as? CKError else { return error.localizedDescription }
         switch error.code {
-        case .networkUnavailable, .networkFailure: return "You're offline. Noting will sync when you're back online."
+        case .networkUnavailable, .networkFailure: return "You're offline. OkNoted will sync when you're back online."
         case .notAuthenticated: return "Sign in to iCloud in the Settings app to sync your notes."
         case .quotaExceeded: return "Your iCloud storage is full. Free up space or upgrade iCloud+ to keep syncing."
-        case .serviceUnavailable, .requestRateLimited, .zoneBusy: return "iCloud is busy. Noting will try again shortly."
+        case .serviceUnavailable, .requestRateLimited, .zoneBusy: return "iCloud is busy. OkNoted will try again shortly."
         default: return error.localizedDescription
         }
     }

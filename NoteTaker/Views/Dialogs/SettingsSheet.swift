@@ -81,7 +81,7 @@ struct SettingsSheet: View {
         } header: {
             Text("Sync")
         } footer: {
-            Text("Sync keeps your library the same on every device you use Noting on. It's off unless you turn it on, and turning it off never deletes notes from this device.")
+            Text("Sync keeps your library the same on every device you use OkNoted on. It's off unless you turn it on, and turning it off never deletes notes from this device.")
         }
     }
 
@@ -131,7 +131,7 @@ struct SettingsSheet: View {
 
     private var notConfiguredSection: some View {
         Section {
-            Label("iCloud sync isn't set up in this build of Noting.", systemImage: "icloud.slash")
+            Label("iCloud sync isn't set up in this build of OkNoted.", systemImage: "icloud.slash")
         } footer: {
             Text("iCloud sync needs a paid Apple Developer account and an iCloud container. Set NOTING_ICLOUD_CONTAINER and CODE_SIGN_ENTITLEMENTS in Config/Signing.local.xcconfig (see Config/Signing.xcconfig), then rebuild.")
         }
@@ -142,9 +142,9 @@ struct SettingsSheet: View {
             InfoRow(icon: "doc.on.doc", title: "What syncs",
                     text: "Folders, notebooks, imported PDFs and all your handwriting, including Recently Deleted. Appearance settings stay per device.")
             InfoRow(icon: "bolt", title: "How fast",
-                    text: "With Instant, a change reaches your other devices within seconds while they're online — iCloud wakes Noting even when it's in the background. The timed options check while Noting is open, and every time you open it.")
+                    text: "With Instant, a change reaches your other devices within seconds while they're online — iCloud wakes OkNoted even when it's in the background. The timed options check while OkNoted is open, and every time you open it.")
             InfoRow(icon: "ipad.and.iphone", title: "Which devices",
-                    text: "Any iPad, iPhone or Mac running Noting and signed in to the same Apple Account.")
+                    text: "Any iPad, iPhone or Mac running OkNoted and signed in to the same Apple Account.")
             InfoRow(icon: "arrow.triangle.merge", title: "Edits on two devices",
                     text: "If the same page was written on two devices before they synced, both sets of strokes are kept. For notebook details, the most recent change wins, and pages added on either device are kept.")
             InfoRow(icon: "lock.shield", title: "Privacy",
@@ -152,7 +152,7 @@ struct SettingsSheet: View {
             InfoRow(icon: "exclamationmark.triangle", title: "Limits",
                     text: "This isn't live collaboration: two people can't write on one page together. Strokes erased on one device can reappear if the same page was edited on another device before they synced.")
             InfoRow(icon: "trash", title: "Removing the iCloud copy",
-                    text: "Turning sync off keeps everything on this device. To delete the iCloud copy, open the Settings app › your name › iCloud › Manage Storage › Noting.")
+                    text: "Turning sync off keeps everything on this device. To delete the iCloud copy, open the Settings app › your name › iCloud › Manage Storage › OkNoted.")
         }
     }
 
@@ -216,11 +216,11 @@ struct SettingsSheet: View {
     private var frequencyFooter: String {
         switch sync.frequency {
         case .instant:
-            return "Changes upload a few seconds after you write, and changes from your other devices arrive by push, even while Noting is in the background."
+            return "Changes upload a few seconds after you write, and changes from your other devices arrive by push, even while OkNoted is in the background."
         case .every5Minutes, .every15Minutes, .hourly:
-            return "Noting syncs on this schedule while it's open, and whenever you open it. Use this to save battery or data."
+            return "OkNoted syncs on this schedule while it's open, and whenever you open it. Use this to save battery or data."
         case .manual:
-            return "Noting syncs only when you tap Sync Now. Changes are kept on this device until then."
+            return "OkNoted syncs only when you tap Sync Now. Changes are kept on this device until then."
         }
     }
 }

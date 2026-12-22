@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Noting</string>
+	<string>OkNoted</string>
 	<key>NotingDataFolder</key>
 	<string>$(NOTING_DATA_FOLDER)</string>
 	<key>NotingCloudKitContainer</key>

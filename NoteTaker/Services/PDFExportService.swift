@@ -8,7 +8,7 @@ import os
 final class PDFExportService {
     static let shared = PDFExportService()
 
-    private let log = Logger(subsystem: "Noting", category: "Export")
+    private let log = Logger(subsystem: "OkNoted", category: "Export")
 
     private init() {}
 
